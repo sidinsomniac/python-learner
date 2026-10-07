@@ -95,3 +95,27 @@ test("the Auror Academy", async ({ page }) => {
   await expect(page.getByTestId("pattern-01-hashing")).toBeVisible();
   await snap(page, "auror-academy");
 });
+
+for (const width of [1280, 390]) {
+  test(`the header at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await seed(page, {
+      bestLevel: 9,
+      xp: 2400,
+      galleons: 312,
+      housePoints: 845,
+      marauderMap: true,
+      exercises: completed([...YEAR1, "y1-trial", ...YEAR2]),
+      owned: { "wand-holly": "x", "fam-owl": "x", "title-prince": "x" },
+      equipped: { wand: "wand-holly", familiar: "fam-owl", title: "title-prince" },
+    });
+    await page.goto("/#/time-turner");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("header")).toHaveScreenshot(`header-${width}.png`, {
+      animations: "disabled",
+      mask: [page.locator("header .chip"), page.locator(".due-badge")],
+      maxDiffPixels: 100,
+      threshold: 0.05,
+    });
+  });
+}

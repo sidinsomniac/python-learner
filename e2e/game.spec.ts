@@ -176,7 +176,7 @@ test("a save from the first slice is carried over to the new lessons", async ({ 
   );
   await page.goto("/#/lesson/y1-l01");
   await expect(page.getByTestId("tab-warmup")).toContainText("E");
-  await expect(page.getByText("✨ 180 XP")).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Experience" })).toHaveAttribute("title", /180 XP in all/);
 });
 
 test("Peeves' Bargain skips a lesson for Galleons and XP", async ({ page }) => {
@@ -660,4 +660,20 @@ test("the Auror Academy opens cases by lesson, and closing one asks about comple
   await expect(page.getByTestId("pattern-count-01-hashing")).toHaveText("1 / 3");
   await page.goto("/#/progress");
   await expect(page.getByTestId("ledger-auror")).toContainText("1/3");
+});
+
+test("the header marks the current page, and on a phone its tabs scroll instead of wrapping", async ({ page }) => {
+  await seed(page, { bestLevel: 9, marauderMap: true, exercises: completed([...YEAR1, "y1-trial", ...YEAR2_TO_L06, "y2-l07"]) });
+  await page.goto("/#/time-turner");
+  await expect(page.getByTestId("nav-time-turner")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("nav-hall")).not.toHaveAttribute("aria-current", "page");
+  await page.getByTestId("nav-auror").click();
+  await expect(page.getByTestId("nav-auror")).toHaveAttribute("aria-current", "page");
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  const header = await page.locator("header").boundingBox();
+  expect(header!.height).toBeLessThan(150);
+  const tabs = page.locator(".hdr-tab");
+  const tops = await tabs.evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))]);
+  expect(tops).toHaveLength(1);
 });

@@ -69,7 +69,7 @@ npm run dev            # copies Pyodide into public/pyodide, then starts Vite
 | `npm run typecheck` | TypeScript only |
 | `npm test` | Unit tests (Vitest). **141** pass at the moment, including `src/runtime/harness.test.ts`, which runs the real grader in Pyodide. |
 | `npm run validate-content` | Runs every exercise through real Python (Pyodide in Node). **66 lessons, 201 exercises and 24 Auror cases** pass at the moment. `-- auror` checks only the Auror Academy. Add a lesson id prefix to check only part of the content, e.g. `-- y2-l03`. |
-| `npm run e2e` | Browser tests (Playwright). Builds, then serves on port 4173. Set `CHROMIUM_PATH=/path/to/chromium` to use a Chromium you already have (on a Mac with Chrome: `CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). **49** pass at the moment, 12 of them screenshot tests. Service workers are blocked in e2e (`playwright.config.ts`) except in the `offline` test, so `page.route` still sees every request. |
+| `npm run e2e` | Browser tests (Playwright). Builds, then serves on port 4173. Set `CHROMIUM_PATH=/path/to/chromium` to use a Chromium you already have (on a Mac with Chrome: `CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). **52** pass at the moment, 14 of them screenshot tests. Service workers are blocked in e2e (`playwright.config.ts`) except in the `offline` test, so `page.route` still sees every request. |
 | `npm run e2e:update` | Refreshes the screenshot baselines in `e2e/visual.spec.ts-snapshots/` after a **deliberate** visual change. Look at the new PNGs before committing them. Baselines are per platform (`-darwin.png`): on another OS, run this once and commit the new set. The tolerance is tight (100 pixels, colour threshold 0.05), because dark-on-dark changes slip under Playwright's defaults. Backdrops are off through reduced motion; the Python chip and due badge are masked. Shared seeding helpers live in `e2e/helpers.ts`. |
 
 Before every push, run all four: `validate-content`, `test`, `build` and `e2e`.
@@ -130,6 +130,10 @@ src/ui/backdrop/  the living backgrounds, as hand-written Canvas 2D:
 src/runtime/
   harness.py    the Python grader (section 7), the desk of files, the Pensieve tracer
   harness.test.ts  runs harness.py in Pyodide: desk files, call stack, Snape's rules
+src/ui/Header.tsx  two-tier header: the student's banner (house pennant, name + title, XP potion
+                 vial, companions, purse, Python/music/settings) and the nav rail (NAV_GROUPS:
+                 Castle / Practice / Your Trunk, aria-current from useRoute). Below 1260px tabs
+                 stack icon over a short label; the rail scrolls rather than wraps.
 src/ui/         App (routes, year theme variables), MapView (Great Hall), LessonView,
                 Cutscene (story pop-ups), Ambience (weather canvas), Shop, TimeTurner,
                 DuelingClub, Pensieve (line-by-line replay), Settings, ...
@@ -364,6 +368,7 @@ Newest first. Add one line per session or meaningful change: the date, where the
 
 | Date | Where | What changed |
 |---|---|---|
+| 2026-10-07 | Claude Code desktop session | Header revamp (§3, §5): two tiers - a student banner (SVG house pennant, XP potion vial, purse capsule, utility icons) and a grouped nav rail with a candle-glow active tab, gold filigree, responsive stacked tabs and a sideways-scrolling rail on phones. Old `.brand/.student/.xpbar/.stat/.nav` styles removed. e2e: 52 (an active-tab/phone test, header screenshots at 1280 and 390 px; all baselines refreshed). |
 | 2026-10-04 | Claude Code desktop session | **Auror Academy** (§3, §6, §9, §11 item 5a): 24 original interview cases in 8 patterns (`content/auror/`), validated like core exercises (`checkCoded` is now shared in the validator), scope-checked against `FEATURES` (`auror.test.ts`), with an interview timer, a complexity question, 4 badges and a Ledger section. Save field `aurorTimes`; `Lesson.rulesFrom`. Tests: 141 unit, 49 e2e. |
 | 2026-10-04 | Claude Code desktop session | The Marauder's Ledger (§9, §11 item 7): a new `activity` save field (backfilled), `src/engine/stats.ts`, `#/progress` linked from the header and the Great Hall, and a year-in-review scene after each Trial. Tests: 138 unit, 47 e2e (the Ledger, the backfill, and a Ledger screenshot; the existing baselines were refreshed for the new nav link). |
 | 2026-10-04 | Claude Code desktop session | Screenshot tests (§3): `e2e/visual.spec.ts` covers the Great Hall in each castle palette, the shop, Settings, the editor in 4 themes and a Time-Turner bug card. They were checked to catch the Year 2 grid leaking onto palette 1. `npm run e2e:update` refreshes the baselines, and `e2e/helpers.ts` is now shared. e2e: 44. |
