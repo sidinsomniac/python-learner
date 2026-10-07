@@ -342,7 +342,12 @@ location.reload();
    - Each case opens when the lesson it `requires` is done, and has a 15- or 25-minute interview timer (no penalty), a complexity question once solved, and 4 badges.
    - The header link appears after y2-l07, and the Ledger shows solved/total per pattern.
    - **Next:** add patterns as Years 4–7 teach them (linked lists, trees, graphs, DP, heaps). The Year 5 O.W.L.s and the Year 7 Mock Interviews can draw timed mixed sets from here.
-5. **Then Year 4, The Goblet of Objects** (the interview toolkit, plus classes, types, JSON and HTTP). Script it in `docs/story.md` first (the outline is there), then build it. First, add the `owl_post` mock HTTP module to the harness.
+5. **Year 4, The Goblet of Objects: scripted (2026-10-08), not built. The build waits for the owner's review of the script.**
+   - The story is "The Silent Relay" in `docs/story.md`: the villain Corvin Sallow, the R9 relay, and the Cup rewired as a Portkey.
+   - The exact lesson table is in `docs/curriculum.md`: 19 units and 58 exercises. Its ★ problems avoid the Auror Academy's cases.
+   - **Build order once approved:**
+     1. engine support: the `owl_post` mock, the `FEATURES` rows, and 2 new Snape rules;
+     2. then content in 4 batches (A: L1–L3b and R1 · B: L4–L7 and R2 · C: L8–L11 and R3 · D: L12–L14, the Trial and new Auror patterns).
 6. **Give every other shop item a purpose** (the owner's rule: everything bought in Diagon Alley must *do* something). Wands, familiars, robes and titles are done (2026-10-03). The 8 new editor themes and the banner backgrounds are done: every item in Diagon Alley now does something.
 7. **The Marauder's Ledger (`#/progress`, `src/ui/Progress.tsx`)** is built. It shows:
    - a 53-week practice heatmap, streaks, Leitner boxes with the 30-day hit rate, the 5 weakest topics, grades per year and the duel record;
@@ -368,6 +373,7 @@ Newest first. Add one line per session or meaningful change: the date, where the
 
 | Date | Where | What changed |
 |---|---|---|
+| 2026-10-08 | Claude Code desktop session | Year 4 scripted (§11 item 5): the full scene-by-scene "Silent Relay" story (a real villain, Corvin Sallow, the R9 relay and the Portkey Cup), new cast and arcs in `story.md`. The exact 19-unit lesson table in `curriculum.md` swaps the ★ problems that duplicated Auror cases, and the LeetCode table now points at the Auror cases. No code yet. |
 | 2026-10-07 | Claude Code desktop session | Header revamp (§3, §5): two tiers - a student banner (SVG house pennant, XP potion vial, purse capsule, utility icons) and a grouped nav rail with a candle-glow active tab, gold filigree, responsive stacked tabs and a sideways-scrolling rail on phones. Old `.brand/.student/.xpbar/.stat/.nav` styles removed. e2e: 52 (an active-tab/phone test, header screenshots at 1280 and 390 px; all baselines refreshed). |
 | 2026-10-04 | Claude Code desktop session | **Auror Academy** (§3, §6, §9, §11 item 5a): 24 original interview cases in 8 patterns (`content/auror/`), validated like core exercises (`checkCoded` is now shared in the validator), scope-checked against `FEATURES` (`auror.test.ts`), with an interview timer, a complexity question, 4 badges and a Ledger section. Save field `aurorTimes`; `Lesson.rulesFrom`. Tests: 141 unit, 49 e2e. |
 | 2026-10-04 | Claude Code desktop session | The Marauder's Ledger (§9, §11 item 7): a new `activity` save field (backfilled), `src/engine/stats.ts`, `#/progress` linked from the header and the Great Hall, and a year-in-review scene after each Trial. Tests: 138 unit, 47 e2e (the Ledger, the backfill, and a Ledger screenshot; the existing baselines were refreshed for the new nav link). |
