@@ -1,0 +1,25 @@
+id: y4-l11
+year: 4
+order: 14
+number: 11
+title: Errors and Logging in Services
+location: Professor Moody's office
+concepts: [custom exception classes, exception attributes, "raise ... from", __cause__, logging, log levels, logger.exception, error payloads]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "Moody's office is full of things that twitch: a Sneakoscope spinning on the desk, a Foe-Glass full of shadows, and a trunk with seven locks."
+  - who: moody
+    line: "(tapping the Sneakoscope) This goes off when someone lies to me. Know what the most dangerous lie in a service is? *Silence*. Something went wrong, and the code said nothing."
+  - who: moody
+    line: "Sallow's library catches every error and throws it away. `except: pass`. I've seen Dark wizards with better habits."
+  - who: fleur
+    line: "Then somewhere, his library *knew* what it was doing - and decided not to tell anyone."
+  - who: ashwood
+    line: "A good service fails loudly, {name}: it names the problem, keeps the cause, and writes it down. Let's bring back the lines Sallow's library swallowed."
+clue: "One suppressed log line: **`portkey destination set: an old churchyard, far north`**. Sallow's library raised it - then threw it away."
+outro:
+  - who: moody
+    line: "(the Sneakoscope spinning so fast it hums) A churchyard. Far from any help. (to you, quietly) You did well. Now we need proof the Ministry can't call *forged*."
+  - who: fleur
+    line: "Then we build something they cannot argue with."

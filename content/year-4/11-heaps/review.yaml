@@ -1,0 +1,23 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: heap-pop-order
+  type: predict
+  code: |
+    import heapq
+
+    h = []
+    for x in [(2, "b"), (1, "z"), (2, "a")]:
+        heapq.heappush(h, x)
+    print([heapq.heappop(h) for _ in range(3)])
+  why: Tuples compare field by field, so the priority decides first and the second field breaks ties.
+- id: max-heap
+  type: choice
+  q: Python's heapq only has a min-heap. How do you pop the biggest score first?
+  options: ["heapq.heappop(h, reverse=True)", "Push -score, and negate it again when you pop", "Sort the heap list after each push"]
+  answer: 1
+  why: Negating turns the largest score into the smallest number, which a min-heap pops first.
+- id: topk-heap
+  type: choice
+  q: To track the 10 largest of a million streaming scores, you keep...
+  options: ["A sorted list of all million", "A min-heap of size 10", "A max-heap of all million"]
+  answer: 1
+  why: The min-heap's top is the weakest of the best 10, ready to be replaced; each score costs O(log 10).

@@ -1,0 +1,85 @@
+tier: outstanding
+type: practice
+title: One Timeline from Many
+twist: combination - a heap merge, without sorting everything again
+task: |
+  Each school kept its own timeline: a list of `(minute, event)` pairs,
+  already in order of minute. Write `merge_timelines(timelines)`: one list
+  of every pair, in order of minute. When minutes tie, the timeline that
+  comes **first** in `timelines` goes first, and within a timeline the order
+  is kept.
+
+  ```python
+  merge_timelines([
+      [(1, "Hogwarts: hedges watered"), (9, "Hogwarts: lights out")],
+      [(3, "Durmstrang: ship docks"), (9, "Durmstrang: Krum flies")],
+      [(0, "Ministry: Sallow arrives")],
+  ])
+  # -> [(0, 'Ministry: Sallow arrives'), (1, 'Hogwarts: hedges watered'),
+  #     (3, 'Durmstrang: ship docks'), (9, 'Hogwarts: lights out'), (9, 'Durmstrang: Krum flies')]
+  ```
+
+  There can be 300 timelines. Use a heap - no `sorted()`, `.sort()` or
+  `heapq.merge`.
+starter: |
+  import heapq
+
+
+  def merge_timelines(timelines):
+      merged = []
+      for timeline in timelines:
+          merged.extend(timeline)
+      return merged
+tests: |
+  import random
+
+  def test_example():
+      fn = student_function("merge_timelines")
+      got = call(fn, [
+          [(1, "Hogwarts: hedges watered"), (9, "Hogwarts: lights out")],
+          [(3, "Durmstrang: ship docks"), (9, "Durmstrang: Krum flies")],
+          [(0, "Ministry: Sallow arrives")],
+      ])
+      want = [(0, "Ministry: Sallow arrives"), (1, "Hogwarts: hedges watered"), (3, "Durmstrang: ship docks"), (9, "Hogwarts: lights out"), (9, "Durmstrang: Krum flies")]
+      check(got == want, f"You gave {got!r}.")
+
+  def test_edges():
+      fn = student_function("merge_timelines")
+      check(call(fn, []) == [], "No timelines, nothing to merge.")
+      check(call(fn, [[], [(2, "b")], []]) == [(2, "b")], "Empty timelines are fine.")
+      got = call(fn, [[(5, "z")], [(5, "a")]])
+      check(got == [(5, "z"), (5, "a")], f"Ties go to the earlier timeline, even if its event sorts later alphabetically. You gave {got!r}.")
+
+  def test_rules_and_scale():
+      fn = student_function("merge_timelines")
+      check(not calls("sorted") and not calls("sort") and not calls("merge"), "Merge them with a heap of the timelines' front items - no sorted(), .sort() or heapq.merge.")
+      rng = random.Random(3)
+      lines = []
+      for school in range(300):
+          minute = 0
+          line = []
+          for _ in range(30):
+              minute += rng.randrange(1, 5)
+              line.append((minute, f"s{school}"))
+          lines.append(line)
+      got = timed(fn, lines, limit=2)
+      check(len(got) == 9000 and all(a[0] <= b[0] for a, b in zip(got, got[1:])), "The big merge isn't in order of minute.")
+hints:
+  nudge: The next event overall is always the earliest of the timelines' current front items. A heap tracks those fronts.
+  question: What must each heap entry hold so that ties go to the earlier timeline, and so you know which timeline to take the next item from?
+  pseudocode: |
+    heap = (minute, timeline number, position, event) for each non-empty timeline's first item
+    while the heap isn't empty:
+        pop the smallest; add (minute, event) to the result
+        if that timeline has another item, push it with its position
+    give back the result
+  flaw: If ties come out in the wrong order, the timeline number isn't the second thing in each heap entry.
+  analogous: |
+    ```python
+    import heapq
+
+    def earliest_fronts(queues):
+        fronts = [(q[0], i) for i, q in enumerate(queues) if q]
+        heapq.heapify(fronts)
+        return heapq.heappop(fronts) if fronts else None
+    ```

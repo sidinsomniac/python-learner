@@ -47,6 +47,21 @@ def _reset_desk(files=None):
             handle.write(text)
     os.chdir(DESK)
     _owl_reset()
+    _reset_logging()
+
+
+def _reset_logging():
+    """Forget every logging handler and level from earlier runs (Year 4 on)."""
+    import logging
+
+    logging.root.handlers.clear()
+    logging.root.setLevel(logging.WARNING)
+    for logger in list(logging.root.manager.loggerDict.values()):
+        if isinstance(logger, logging.Logger):
+            logger.handlers.clear()
+            logger.setLevel(logging.NOTSET)
+            logger.propagate = True
+            logger.disabled = False
 
 
 def write_files(files):
@@ -348,7 +363,8 @@ def _execute(code, inputs):
     guard = _step_guard() if STEP_LIMIT else None
     try:
         compiled = compile(code, STUDENT_FILE, "exec")
-        with contextlib.redirect_stdout(out):
+        # stderr joins the console too, so log lines (Year 4) are visible.
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             if guard:
                 sys.settrace(guard)
             try:
@@ -1014,7 +1030,8 @@ def trace_json(code, inputs_json, files_json="{}", max_steps=1500):
     truncated = False
     try:
         compiled = compile(code, STUDENT_FILE, "exec")
-        with contextlib.redirect_stdout(out):
+        # stderr joins the console too, so log lines (Year 4) are visible.
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             sys.settrace(tracer)
             try:
                 exec(compiled, namespace)

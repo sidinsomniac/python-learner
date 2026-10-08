@@ -1,0 +1,61 @@
+tier: warmup
+type: practice
+title: Every Page of Scores
+files:
+  .owlpost.json: |
+    {"/scores": {"pages": [[["Krum", 40], ["Cedric", 38]], [["Fleur", 39]], [["Harry", 0]]], "key": "scores"}}
+task: |
+  The service's `/scores` route is **paged**: ask for `page=1`, `page=2`...
+  Each answer looks like `{"scores": [...], "page": 1, "next": 2}`, and the
+  last page has `"next": None`.
+
+  Write `all_scores()`: every score from every page, in order, as a list.
+
+  ```python
+  all_scores()
+  # -> [['Krum', 40], ['Cedric', 38], ['Fleur', 39], ['Harry', 0]]
+  ```
+starter: |
+  import owl_post
+
+
+  def all_scores():
+      return owl_post.get("/scores").json()["scores"]
+tests: |
+  def test_every_page():
+      fn = student_function("all_scores")
+      got = call(fn)
+      check(got == [["Krum", 40], ["Cedric", 38], ["Fleur", 39], ["Harry", 0]], f"You gave {got!r}. Did you follow next until it's None?")
+      pages = [r["params"].get("page") for r in owl_requests()]
+      check(pages == ["1", "2", "3"], f"The service saw page requests {pages}. Ask for each page once, starting at 1.")
+
+  def test_other_sizes():
+      fn = student_function("all_scores")
+      owl_routes({"/scores": {"pages": [[]], "key": "scores"}})
+      check(call(fn) == [], "A single empty page gives an empty list.")
+      owl_routes({"/scores": {"pages": [[i] for i in range(25)], "key": "scores"}})
+      check(call(fn) == list(range(25)), "25 pages of one score each - keep going until next is None.")
+hints:
+  nudge: Start at page 1 and keep asking for the page that `next` names, until it names none.
+  question: Which part of each answer tells you where to go next, and what does it say on the last page?
+  pseudocode: |
+    scores = an empty list; page = 1
+    while page isn't None:
+        body = GET /scores with that page as a parameter, as JSON
+        add all of the body's scores to the list
+        page = the body's next
+    give back scores
+  flaw: If you only get the first page, you're asking once - loop until next is None.
+  analogous: |
+    ```python
+    import owl_post
+
+    def all_owls():
+        found = []
+        n = 1
+        while n:
+            body = owl_post.get("/owls", params={"page": n}).json()
+            found += body["owls"]
+            n = body["next"]
+        return found
+    ```

@@ -1,0 +1,27 @@
+tier: review
+type: divination
+title: The Order of the Judges
+task: Predict every line.
+snippet: |
+  import heapq
+
+  judges = []
+  for name, seniority in [("Bagman", 3), ("Crouch", 1), ("Maxime", 3), ("Karkaroff", 2)]:
+      heapq.heappush(judges, (-seniority, name))
+  print([heapq.heappop(judges)[1] for _ in range(len(judges))])
+  print(heapq.nsmallest(2, [7, 3, 9, 3]))
+hints:
+  nudge: Negative seniority means the most senior pops first. Then names break ties.
+  question: Bagman and Maxime are both 3 - which name is smaller?
+  pseudocode: |
+    the heap holds (-3, Bagman), (-1, Crouch), (-3, Maxime), (-2, Karkaroff)
+    popping gives the smallest tuples first
+    nsmallest keeps duplicates
+  flaw: The usual slip is forgetting the minus sign flips the order - the biggest seniority comes out first.
+  analogous: |
+    ```python
+    import heapq
+    h = [(-2, "a"), (-5, "b")]
+    heapq.heapify(h)
+    print(heapq.heappop(h))   # (-5, 'b')
+    ```

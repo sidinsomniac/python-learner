@@ -1,0 +1,28 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: lost-chain
+  type: bug
+  code: |
+    class Node:
+        def __init__(self, value, next=None):
+            self.value = value
+            self.next = next
+
+    head = Node("a", Node("c"))
+    head.next = Node("b")
+    print(head.next.value, head.next.next.value)
+  buggyLine: 7
+  fix: "head.next = Node(\"b\", head.next)"
+  expected: "b c"
+  why: The new node must point at the old next before head.next is overwritten, or the rest of the chain is lost.
+- id: middle-pointers
+  type: choice
+  q: The fast pointer moves 2 nodes per step and the slow one moves 1. When the fast one reaches the end, the slow one is...
+  options: ["At the start", "In the middle", "At the end too"]
+  answer: 1
+  why: Having covered half the distance at half the speed, the slow pointer is halfway along.
+- id: floyd-memory
+  type: choice
+  q: Why is Floyd's cycle detection preferred to a set of seen nodes in interviews?
+  options: ["It's always faster", "It uses O(1) extra memory instead of O(n)", "Sets can't hold nodes"]
+  answer: 1
+  why: Both are O(n) time, but two pointers need no memory that grows with the list.

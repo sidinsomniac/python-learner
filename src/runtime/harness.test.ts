@@ -258,6 +258,13 @@ describe("Year 4's standard library and Snape rules", () => {
     expect(out.error).toBeNull();
   });
 
+  it("shows log lines in the console, and starts every run with fresh logging", () => {
+    const configured = run('import logging\nlogging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", force=True)\nlogging.getLogger("owl").info("sent")\n');
+    expect(configured.stdout).toBe("INFO sent\n");
+    const plain = run('import logging\nlogging.getLogger("owl").info("hidden")\nlogging.getLogger("owl").warning("shown")\n');
+    expect(plain.stdout).toBe("shown\n");
+  });
+
   it("flags a mutable class attribute and print beside a logger", () => {
     const pass = "def test_ok():\n    pass\n";
     const shared = grade("class Champion:\n    scores = []\n    def __init__(self, name):\n        self.name = name\n", pass, ["mutable-class-attribute"]);

@@ -1,0 +1,106 @@
+tier: core
+type: practice
+title: Reverse the Forwarding Chain
+twist: constraint - reuse the same nodes, once with a loop and once by recursion
+task: |
+  The forwarding records are a linked list, newest first. Write two ways to
+  reverse it, **reusing the same nodes** (no new nodes, no Python lists):
+
+  - `reverse(head)` with a loop;
+  - `reverse_recursive(head)` that calls itself.
+
+  Both return the new head (`None` for an empty list).
+
+  ```python
+  head = reverse(Node(1, Node(2, Node(3))))
+  # head.value -> 3, then 2, then 1
+  ```
+starter: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+
+  def reverse(head):
+      values = []
+      while head:
+          values.append(head.value)
+          head = head.next
+      new_head = None
+      for v in values:
+          new_head = Node(v, new_head)
+      return new_head
+
+
+  def reverse_recursive(head):
+      return reverse(head)
+tests: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+  def chain(*values):
+      head = None
+      for v in reversed(values):
+          head = Node(v, head)
+      return head
+
+  def values(head, limit=10000):
+      out = []
+      while head is not None and len(out) < limit:
+          out.append(head.value)
+          head = head.next
+      return out
+
+  def nodes(head):
+      out = []
+      while head is not None and len(out) < 10000:
+          out.append(head)
+          head = head.next
+      return out
+
+  def test_loop():
+      fn = student_function("reverse")
+      head = chain(1, 2, 3, 4)
+      originals = nodes(head)
+      got = call(fn, head)
+      check(values(got) == [4, 3, 2, 1], f"reverse gave {values(got)!r}.")
+      check(got is originals[-1] and all(n in originals for n in nodes(got)), "Reverse by re-pointing the same nodes - no new nodes.")
+      check(call(fn, None) is None, "Reversing an empty list gives None.")
+      check(values(call(fn, chain("a"))) == ["a"], "A one-node list stays the same.")
+
+  def test_recursive():
+      fn = student_function("reverse_recursive")
+      check(recursive("reverse_recursive"), "reverse_recursive should call itself.")
+      head = chain(*range(300))
+      originals = nodes(head)
+      got = call(fn, head)
+      check(values(got) == list(range(299, -1, -1)), "reverse_recursive should reverse all 300 nodes.")
+      check(got is originals[-1], "Reuse the same nodes in the recursive version too.")
+      check(call(fn, None) is None, "An empty list gives None.")
+  def test_long_chain():
+      fn = student_function("reverse")
+      head = chain(*range(1000))
+      got = call(fn, call(fn, head))
+      check(got is head and values(got) == list(range(1000)), "Reversing twice should give back the original chain, starting with the same head node.")
+
+hints:
+  nudge: Walk the chain turning each arrow round. Before you turn one, hold on to where it used to point.
+  question: For the recursive version - if the rest of the list after the head were already reversed, how would you attach the head at its end?
+  pseudocode: |
+    loop: prev starts as nothing, current starts at the head
+        while current: remember current.next, point current back at prev, move prev and current along
+        give back prev
+    recursive: an empty or one-node list is already reversed
+        otherwise reverse everything after the head; the old second node is now the tail,
+        so point it at the head, and make the head point at nothing; give back the new head
+  flaw: If you lose everything after the first node, you overwrote current.next before saving it.
+  analogous: |
+    ```python
+    def count_nodes(head):
+        if head is None:
+            return 0
+        return 1 + count_nodes(head.next)
+    ```

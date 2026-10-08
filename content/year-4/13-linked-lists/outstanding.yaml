@@ -1,0 +1,104 @@
+tier: outstanding
+type: practice
+title: Where the Loop Begins
+twist: constraint - O(1) memory, so no set of seen nodes
+task: |
+  Some forwarding chains loop back on themselves. Write
+  `loop_start(head)`: the **node** where the loop begins, or `None` if the
+  chain ends.
+
+  Use **no extra memory** that grows with the chain: no sets, dicts or lists
+  of nodes. (A set of seen nodes is the obvious answer - and the one the
+  interviewer will ask you to improve.)
+
+  ```python
+  a, b, c, d = Node("a"), Node("b"), Node("c"), Node("d")
+  a.next, b.next, c.next, d.next = b, c, d, b
+  loop_start(a) is b        # -> True
+  ```
+starter: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+
+  def loop_start(head):
+      seen = set()
+      node = head
+      while node is not None:
+          if node in seen:
+              return node
+          seen.add(node)
+          node = node.next
+      return None
+tests: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+  def chain(*values):
+      head = None
+      for v in reversed(values):
+          head = Node(v, head)
+      return head
+
+  def values(head, limit=10000):
+      out = []
+      while head is not None and len(out) < limit:
+          out.append(head.value)
+          head = head.next
+      return out
+
+  def looped(n, start):
+      nodes = [Node(i) for i in range(n)]
+      for a, b in zip(nodes, nodes[1:]):
+          a.next = b
+      if start is not None:
+          nodes[-1].next = nodes[start]
+      return nodes
+
+  def test_example():
+      fn = student_function("loop_start")
+      nodes = looped(4, 1)
+      got = call(fn, nodes[0])
+      check(got is nodes[1], f"The loop begins at the node with value 1. You gave {getattr(got, 'value', got)!r}.")
+
+  def test_cases():
+      fn = student_function("loop_start")
+      check(call(fn, None) is None, "An empty chain has no loop.")
+      check(call(fn, looped(5, None)[0]) is None, "A chain that ends has no loop.")
+      one = looped(1, 0)
+      check(call(fn, one[0]) is one[0], "A node pointing to itself loops at itself.")
+      for n, start in [(2, 0), (10, 9), (500, 0), (500, 377)]:
+          nodes = looped(n, start)
+          got = call(fn, nodes[0])
+          check(got is nodes[start], f"With {n} nodes looping back to node {start}, you gave {getattr(got, 'value', got)!r}.")
+
+  def test_memory():
+      student_function("loop_start")
+      check(not calls("set") and not calls("dict") and not calls("list") and not uses(ast.Set, ast.Dict, ast.List, ast.SetComp, ast.DictComp, ast.ListComp), "No sets, dicts or lists of nodes - two pointers are all you need.")
+hints:
+  nudge: Two pointers, one fast and one slow. If they ever meet, there's a loop - and the meeting point holds the key to where it starts.
+  question: After they meet, if one pointer goes back to the head and both then move one step at a time, where do they meet again?
+  pseudocode: |
+    both pointers start at the head
+    while fast and fast.next exist:
+        slow one step; fast two steps
+        if they're the same node:
+            move one pointer to the head
+            while the two pointers differ: move both one step
+            give back that node
+    no meeting: None
+  flaw: If a node pointing to itself returns None, check you compare after moving, not before - they both start at the head.
+  analogous: |
+    ```python
+    def has_loop(first):
+        tortoise, hare = first, first
+        while hare and hare.next:
+            tortoise, hare = tortoise.next, hare.next.next
+            if tortoise is hare:
+                return True
+        return False
+    ```

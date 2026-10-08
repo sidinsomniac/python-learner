@@ -1,0 +1,116 @@
+tier: core
+type: practice
+title: Errors at the Service's Edge
+twist: design - every kind of error gets a clean, honest answer, and nothing internal leaks
+files:
+  .owlpost.json: |
+    {"/champions/krum": {"json": {"name": "Krum", "points": 40}}}
+task: |
+  The scoreboard service turns every error into a response. Write
+  `handle(action, *args)`: call `action(*args)` and return a
+  `(status, body)` pair:
+
+  | When | Status | Body |
+  |---|---|---|
+  | it works | `200` | `{"data": result}` |
+  | `ScoreError` (given in the starter) | `422` | `{"error": "invalid_score", "detail": str(err)}` |
+  | `KeyError` | `404` | `{"error": "not_found", "detail": "no such record: <the key>"}` |
+  | `owl_post.OwlPostError` | `502` | `{"error": "upstream_failed", "detail": "the Owl Post service failed"}` |
+  | anything else | `500` | `{"error": "internal", "detail": "something went wrong"}` |
+
+  The 500 must **never** show the real message to the caller. Instead, log it
+  with `.exception(...)` on the logger named `"scoreboard"`, so the
+  traceback is kept. Known errors (422, 404, 502) are logged at `WARNING`.
+starter: |
+  import logging
+  import owl_post
+
+  log = logging.getLogger("scoreboard")
+
+
+  class ScoreError(Exception):
+      pass
+
+
+  def handle(action, *args):
+      try:
+          return 200, {"data": action(*args)}
+      except Exception as err:
+          return 500, {"error": "internal", "detail": str(err)}
+tests: |
+  import logging
+
+  class Catch(logging.Handler):
+      def __init__(self):
+          super().__init__()
+          self.records = []
+
+      def emit(self, record):
+          self.records.append((record.levelname, record.getMessage(), record.exc_info is not None))
+
+  def catching(name):
+      logger = logging.getLogger(name)
+      logger.handlers.clear()
+      logger.propagate = False
+      logger.setLevel(logging.DEBUG)
+      catcher = Catch()
+      logger.addHandler(catcher)
+      return catcher
+
+  def boom(kind):
+      def action():
+          if kind == "key":
+              raise KeyError("fleur")
+          if kind == "zero":
+              return 1 / 0
+          raise RuntimeError("secret vault number 713")
+      return action
+
+  def test_success_and_known():
+      fn = student_function("handle")
+      ScoreError = fn.__globals__["ScoreError"]
+      owl = fn.__globals__["owl_post"]
+      check(call(fn, lambda a, b: a + b, 2, 3) == (200, {"data": 5}), "A working action gives (200, {'data': result}).")
+      def bad_score():
+          raise ScoreError("invalid score 11 for Cedric")
+      check(call(fn, bad_score) == (422, {"error": "invalid_score", "detail": "invalid score 11 for Cedric"}), "A ScoreError gives 422 with its message as the detail.")
+      check(call(fn, boom("key")) == (404, {"error": "not_found", "detail": "no such record: fleur"}), "A KeyError gives 404, naming the key (not str(err), which adds quotes).")
+      def upstream():
+          owl.get("/champions/harry").raise_for_status()
+      check(call(fn, upstream) == (502, {"error": "upstream_failed", "detail": "the Owl Post service failed"}), "An OwlPostError gives 502.")
+
+  def test_unexpected_hidden_and_logged():
+      fn = student_function("handle")
+      caught = catching("scoreboard")
+      status, body = call(fn, boom("secret"))
+      check(status == 500 and body == {"error": "internal", "detail": "something went wrong"}, f"An unexpected error gave {status}, {body!r}. The caller must not see 'secret vault number 713'.")
+      errors = [r for r in caught.records if r[0] == "ERROR"]
+      check(errors and errors[-1][2], "Log the unexpected error with log.exception(...), so the traceback is kept.")
+
+  def test_known_errors_warn():
+      fn = student_function("handle")
+      caught = catching("scoreboard")
+      call(fn, boom("key"))
+      check([r[0] for r in caught.records] == ["WARNING"], f"A known error should be logged once at WARNING; the log saw {[r[0] for r in caught.records]}.")
+      call(fn, boom("zero"))
+      check(caught.records[-1][0] == "ERROR", "ZeroDivisionError is unexpected here: it's a 500, logged at ERROR.")
+hints:
+  nudge: One try, then an except for each kind of error, most specific first, each returning its own (status, body).
+  question: How do you get just the key out of a KeyError (str() adds quotes) - and why must the 500 body not contain str(err)?
+  pseudocode: |
+    try: give back 200 and the data
+    except ScoreError: warn in the log; 422 with str(err)
+    except KeyError: warn; 404, naming err.args[0]
+    except OwlPostError: warn; 502
+    except any other Exception: log.exception; 500 with the fixed message
+  flaw: If the KeyError detail shows "'fleur'" with quotes, you used str(err) - use the error's first argument instead.
+  analogous: |
+    ```python
+    def safe_divide(a, b):
+        try:
+            return 200, a / b
+        except ZeroDivisionError:
+            return 400, "can't divide by zero"
+        except TypeError:
+            return 400, "numbers only"
+    ```

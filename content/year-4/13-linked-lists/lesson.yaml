@@ -1,0 +1,25 @@
+id: y4-l10
+year: 4
+order: 13
+number: 10
+title: "★ Linked Lists"
+location: The Department of Magical Games (by Floo, briefly)
+concepts: [nodes, next pointers, traversal, fast and slow pointers, reversing in place, cycles, Floyd's algorithm]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "Two minutes, Moody said. The fireplace in the Department of Magical Games is still warm when you step out of it. Down a corridor, behind a door marked R9, something hums like a thousand owls."
+  - who: moody
+    line: "(through the Floo, his face in the green flames) Don't touch the door. Copy the forwarding records off the clerk's desk and get back here. Two minutes."
+  - who: hermione
+    line: "(whispering, scanning the records) Each message points to the next one it was forwarded to. Like a chain. Each link only knows the link after it."
+  - who: narrator
+    line: "Footsteps in the corridor. Polite, unhurried footsteps. You're back through the fire with the records before they reach the corner."
+  - who: ashwood
+    line: "A linked list, {name}: no index, no length, only 'what comes next'. Interviewers love it because every operation is about the pointers. Let's follow this chain - and see whether it ever ends."
+clue: "The forwarding chain **loops back to R9**, and the loop is a Portkey's activation log, set to trigger on **first touch**."
+outro:
+  - who: moody
+    line: "(magical eye spinning) A Portkey that fires on first touch, in a maze, at the end of a race. That's not sabotage. That's an abduction."
+  - who: hermione
+    line: "(white) Who's he trying to take? And where to?"

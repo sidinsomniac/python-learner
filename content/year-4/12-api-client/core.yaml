@@ -1,0 +1,91 @@
+tier: core
+type: practice
+title: A Client That Waits Its Turn
+twist: edge case - 404, 429, growing waits for 5xx, and giving up properly
+task: |
+  Write a class `OwlClient`:
+
+  - `OwlClient(attempts=4)`.
+  - `get_json(path, params=None)` sends a GET and returns the JSON body on
+    `200`. Otherwise:
+    - `404`: raise `KeyError(path)` straight away;
+    - `429`: wait `Retry-After` seconds (1 if the header is missing), then retry;
+    - `5xx`: wait 1 second before the first retry, 2 before the next, then 4...
+      (each 5xx wait doubles; 429s don't change it);
+    - never more than `attempts` requests in total. If the last one fails,
+      call its `raise_for_status()`. Don't wait after the last attempt.
+  - `all_pages(path, key)` follows a paged route from page 1 (as in the
+    warm-up) using `get_json`, and returns every item.
+
+  Wait with `owl_post.sleep`.
+starter: |
+  import owl_post
+
+
+  class OwlClient:
+      def __init__(self, attempts=4):
+          self.attempts = attempts
+
+      def get_json(self, path, params=None):
+          return owl_post.get(path, params=params).json()
+tests: |
+  OK = {"json": {"ok": True}}
+  DOWN = {"status": 503}
+  BUSY = {"status": 429, "headers": {"Retry-After": "5"}}
+
+  def test_backoff():
+      OwlClient = student_class("OwlClient")
+      owl_routes({"/judges": [DOWN, DOWN, DOWN, OK]})
+      got = call(call(OwlClient).get_json, "/judges")
+      check(got == {"ok": True}, f"After three 503s the fourth try works - you gave {got!r}.")
+      check(owl_clock() == 1 + 2 + 4, f"The owl clock moved {owl_clock()} seconds; backoff should wait 1, 2, then 4.")
+
+  def test_429_and_404():
+      OwlClient = student_class("OwlClient")
+      owl_routes({"/judges": [BUSY, DOWN, OK]})
+      call(call(OwlClient).get_json, "/judges")
+      check(owl_clock() == 5 + 1, f"The clock moved {owl_clock()}: 5 for Retry-After, then 1 for the first 5xx wait.")
+      kind, _ = raised(call(OwlClient).get_json, "/nobody")
+      check(kind == "KeyError", f"A 404 should raise KeyError, not {kind}.")
+      check(len([r for r in owl_requests() if r["path"] == "/nobody"]) == 1, "Don't retry a 404.")
+
+  def test_give_up():
+      OwlClient = student_class("OwlClient")
+      owl_routes({"/judges": [DOWN]})
+      kind, _ = raised(call(OwlClient, 3).get_json, "/judges")
+      check(kind == "OwlPostError", f"After the last failed attempt, raise_for_status() should raise OwlPostError - you raised {kind}.")
+      check(len(owl_requests()) == 3, f"With attempts=3, make exactly 3 requests, not {len(owl_requests())}.")
+      check(owl_clock() == 1 + 2, f"The clock moved {owl_clock()}. No wait after the last attempt.")
+
+  def test_pages():
+      OwlClient = student_class("OwlClient")
+      owl_routes({"/marks": [DOWN, {"pages": [[1, 2], [3]], "key": "marks"}]})
+      check(call(call(OwlClient).all_pages, "/marks", "marks") == [1, 2, 3], "all_pages should use get_json (so it retries) and follow every page.")
+hints:
+  nudge: One loop of up to `attempts` requests. Each status code decides - return, raise, or wait and go round again.
+  question: Where does the 5xx wait live between attempts, so that it doubles - and how do you avoid waiting after the final attempt?
+  pseudocode: |
+    get_json:
+        delay = 1
+        for each attempt number:
+            response = GET path with params
+            200 -> give back its JSON; 404 -> raise a KeyError naming the path
+            if this is the last attempt: let the response raise its own error
+            429 -> sleep Retry-After (or 1); 5xx -> sleep delay, then double delay
+    all_pages: like the warm-up, but each page fetched with self.get_json
+  flaw: If the give-up test sees an extra sleep, you waited before discovering it was the last attempt - check that first.
+  analogous: |
+    ```python
+    import owl_post
+
+    def knock(path, tries):
+        wait = 1
+        for n in range(tries):
+            r = owl_post.get(path)
+            if r.ok:
+                return r.json()
+            if n < tries - 1:
+                owl_post.sleep(wait)
+                wait *= 2
+        r.raise_for_status()
+    ```

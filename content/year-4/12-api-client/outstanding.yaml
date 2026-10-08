@@ -1,0 +1,97 @@
+tier: outstanding
+type: practice
+title: The Client That Remembers
+twist: combination - a cache with a time-to-live on the owl clock, that can't be corrupted by its callers
+files:
+  .owlpost.json: |
+    {"/cup": {"json": {"name": "Triwizard Cup", "type": "trophy"}}}
+task: |
+  Write a class `CachingClient`:
+
+  - `CachingClient(ttl)`: answers stay fresh for `ttl` seconds of the owl
+    clock (`owl_post.now()`).
+  - `get_json(path)`: GET the path and return the JSON body of a `200`; any
+    other status: `raise_for_status()`. If the same path was fetched less
+    than `ttl` seconds ago, return the remembered answer **without** asking
+    the service. Failures are never remembered.
+  - Changing a returned answer must not change what's remembered.
+  - `stats()` returns `{"hits": h, "misses": m}`: how many calls were
+    answered from memory, and how many asked the service.
+
+  ```python
+  client = CachingClient(10)
+  client.get_json("/cup")
+  owl_post.sleep(4)
+  client.get_json("/cup")        # from memory
+  print(client.stats())          # -> {'hits': 1, 'misses': 1}
+  ```
+starter: |
+  import copy
+  import owl_post
+
+
+  class CachingClient:
+      def __init__(self, ttl):
+          self.ttl = ttl
+
+      def get_json(self, path):
+          return owl_post.get(path).json()
+tests: |
+  import owl_post as owl
+
+  def test_hits_and_misses():
+      CachingClient = student_class("CachingClient")
+      client = call(CachingClient, 10)
+      first = call(client.get_json, "/cup")
+      owl.sleep(4)
+      second = call(client.get_json, "/cup")
+      check(first == second == {"name": "Triwizard Cup", "type": "trophy"}, "Both calls should give the cup's record.")
+      check(len(owl_requests()) == 1, f"The second call within 10 seconds shouldn't reach the service - it was asked {len(owl_requests())} times.")
+      check(call(client.stats) == {"hits": 1, "misses": 1}, f"stats() gave {call(client.stats)!r}.")
+
+  def test_expiry():
+      CachingClient = student_class("CachingClient")
+      owl_routes({"/cup": [{"json": {"type": "trophy"}}, {"json": {"type": "portkey"}}]})
+      client = call(CachingClient, 10)
+      call(client.get_json, "/cup")
+      owl.sleep(10)
+      got = call(client.get_json, "/cup")
+      check(got == {"type": "portkey"}, f"After exactly 10 seconds the answer has expired - fetch it again. You gave {got!r}.")
+      check(call(client.stats) == {"hits": 0, "misses": 2}, "Both calls asked the service.")
+
+  def test_failures_and_copies():
+      CachingClient = student_class("CachingClient")
+      owl_routes({"/cup": [{"status": 500}, {"json": {"type": "trophy", "seen": []}}]})
+      client = call(CachingClient, 60)
+      kind, _ = raised(client.get_json, "/cup")
+      check(kind == "OwlPostError", f"A 500 should raise through raise_for_status(), not {kind}.")
+      got = call(client.get_json, "/cup")
+      check(got == {"type": "trophy", "seen": []}, "A failure must not be remembered: the next call asks again.")
+      got["seen"].append("Sallow")
+      again = call(client.get_json, "/cup")
+      check(again == {"type": "trophy", "seen": []}, f"Changing a returned answer changed the remembered one: {again!r}. Hand out copies.")
+hints:
+  nudge: Remember, per path, when you fetched it and what came back. Check the age before asking the service.
+  question: What does "less than ttl seconds ago" mean exactly at 10 seconds - and how do you stop a caller's change reaching the remembered data?
+  pseudocode: |
+    __init__: ttl, an empty memory dict, hits and misses at 0
+    get_json(path):
+        if path is remembered and now minus when < ttl: count a hit, give back a deep copy
+        count a miss; GET; if not 200, raise_for_status
+        remember (now, the body) and give back a deep copy
+    stats: hits and misses as a dict
+  flaw: If the copies test fails, you're returning the remembered dict itself - deepcopy it on the way out (and on the way in).
+  analogous: |
+    ```python
+    import copy
+    import owl_post
+
+    class Memo:
+        def __init__(self):
+            self.saved = {}
+
+        def lookup(self, key):
+            if key not in self.saved:
+                self.saved[key] = owl_post.get(key).json()
+            return copy.deepcopy(self.saved[key])
+    ```

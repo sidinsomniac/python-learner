@@ -1,0 +1,122 @@
+tier: outstanding
+type: repair
+title: The Lines Sallow Swallowed
+twist: debug - an error-swallowing fetch that must log, chain and re-raise instead
+files:
+  .owlpost.json: |
+    {"/cup": {"json": {"name": "Triwizard Cup", "type": "portkey", "portkey_destination": "an old churchyard, far north"}}}
+task: |
+  Sallow's `fetch_cup()` swallows every failure and returns `None`. Repair
+  it so that it fails loudly:
+
+  - On success, return the cup's record. If the record has a
+    `portkey_destination`, log at `CRITICAL`, exactly
+    `portkey destination set: <destination>`.
+  - If the request fails (`OwlPostError`) or the body isn't JSON
+    (`ValueError`), log at `ERROR` with `.exception("cup fetch failed")`,
+    then raise `FetchError("could not fetch the cup")` **from** the original
+    error.
+  - Use the logger named `"owlpost.client"`. No bare `except`, no
+    `except Exception: pass`, and no `print`.
+starter: |
+  import logging
+  import owl_post
+
+  log = logging.getLogger("owlpost.client")
+
+
+  class FetchError(Exception):
+      pass
+
+
+  def fetch_cup():
+      try:
+          response = owl_post.get("/cup")
+          response.raise_for_status()
+          record = response.json()
+          if "portkey_destination" in record:
+              print("portkey destination set")
+          return record
+      except Exception:
+          pass
+tests: |
+  import logging
+
+  class Catch(logging.Handler):
+      def __init__(self):
+          super().__init__()
+          self.records = []
+
+      def emit(self, record):
+          self.records.append((record.levelname, record.getMessage(), record.exc_info is not None))
+
+  def catching(name):
+      logger = logging.getLogger(name)
+      logger.handlers.clear()
+      logger.propagate = False
+      logger.setLevel(logging.DEBUG)
+      catcher = Catch()
+      logger.addHandler(catcher)
+      return catcher
+
+  def test_logs_the_destination():
+      fn = student_function("fetch_cup")
+      caught = catching("owlpost.client")
+      record = call(fn)
+      check(record and record.get("type") == "portkey", f"On success, give back the cup's record - you gave {record!r}.")
+      want = ("CRITICAL", "portkey destination set: an old churchyard, far north", False)
+      check(want in caught.records, f"The log should hold a CRITICAL line {want[1]!r}; it saw {caught.records!r}.")
+      check(printed() == "", "Don't print - log.")
+
+  def test_failure_chained():
+      fn = student_function("fetch_cup")
+      FetchError = fn.__globals__["FetchError"]
+      owl = fn.__globals__["owl_post"]
+      caught = catching("owlpost.client")
+      owl_routes({"/cup": {"status": 503}})
+      try:
+          fn()
+          err = None
+      except FetchError as exc:
+          err = exc
+      check(err is not None, "A failed request should raise FetchError, not return None.")
+      check(str(err) == "could not fetch the cup", f"The FetchError's message was {str(err)!r}.")
+      check(isinstance(err.__cause__, owl.OwlPostError), "Raise the FetchError FROM the original error, so its __cause__ is the OwlPostError.")
+      check(any(r[0] == "ERROR" and r[1] == "cup fetch failed" and r[2] for r in caught.records), "Log the failure with log.exception('cup fetch failed') before raising.")
+
+  def test_bad_json():
+      fn = student_function("fetch_cup")
+      FetchError = fn.__globals__["FetchError"]
+      owl_routes({"/cup": {"text": "<html>owls on strike</html>"}})
+      catching("owlpost.client")
+      try:
+          fn()
+          err = None
+      except FetchError as exc:
+          err = exc
+      check(err is not None and isinstance(err.__cause__, ValueError), "A body that isn't JSON should raise FetchError from the ValueError.")
+      swallowed = any(isinstance(n, ast.ExceptHandler) and any(isinstance(b, ast.Pass) for b in n.body) for n in ast.walk(tree()))
+      check(not swallowed, "No 'pass' left in an except block - every failure must be reported.")
+hints:
+  nudge: Catch only the two errors you expect. Log, then raise your own error from the original.
+  question: Which two exception types can this code really raise, and what does "from err" give the person who catches FetchError?
+  pseudocode: |
+    try:
+        response = GET /cup; raise_for_status; record = its JSON
+    except the Owl Post error or a ValueError, as err:
+        log.exception with the exact message, then raise FetchError(...) from err
+    if the record has a portkey_destination: log.critical with the destination
+    give back the record
+  flaw: If __cause__ is None, you raised FetchError without "from err" (or outside the except block).
+  analogous: |
+    ```python
+    import logging
+    log = logging.getLogger("owlery")
+
+    def owl_weight(text):
+        try:
+            return float(text)
+        except ValueError as err:
+            log.exception("bad weight %r", text)
+            raise LookupError("unreadable weight") from err
+    ```
