@@ -500,7 +500,15 @@ function DivinationBoard({ exercise, onFeedback, onSolved }: BoardProps) {
       const verdict = compareProphecy(prophecy, actual.stdout);
       if (verdict.correct) {
         setRevealed(actual.stdout);
-        onFeedback([{ tone: "success", title: "Your inner eye sees true!", body: "Every line of your prophecy came to pass." }]);
+        onFeedback([
+          {
+            tone: "success",
+            title: "Your inner eye sees true!",
+            body: verdict.exact
+              ? "Every line of your prophecy came to pass."
+              : "Every line came to pass. (Python spaces and quotes it slightly differently - its exact output is shown below.)",
+          },
+        ]);
         onSolved({ reviewClean: true, remarks: [] });
       } else if (verdict.predictedLineCount !== verdict.expectedLineCount) {
         onFeedback([

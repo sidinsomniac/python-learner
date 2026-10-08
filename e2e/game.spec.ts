@@ -712,3 +712,19 @@ test("an Owl Post exercise talks to the fake service in the browser", async ({ p
   await page.getByTestId("cast").click();
   await expect(page.getByTestId("reward")).toBeVisible();
 });
+
+test("a prediction with different spacing or quotes still counts, and shows Python's exact output", async ({ page }) => {
+  const later = { box: 2, due: "2999-01-01", misses: 0 };
+  await seed(page, {
+    bestLevel: 12,
+    exercises: completed(["y4-l03b"]),
+    cards: { "y4-l03b#tie-key": later, "y4-l03b#set-in-speed": later },
+  });
+  await page.goto("/#/time-turner");
+  await page.getByTestId("review-start").click();
+  await waitForPython(page);
+  await page.getByLabel("Your prediction").fill('3 0\n[("a",3)]');
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByTestId("review-card")).toContainText("Remembered");
+  await expect(page.getByTestId("exact-output")).toContainText("[('a', 3)]");
+});
