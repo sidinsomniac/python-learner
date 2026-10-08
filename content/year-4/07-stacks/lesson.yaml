@@ -1,0 +1,25 @@
+id: y4-l05
+year: 4
+order: 7
+number: 5
+title: "★ Stacks"
+location: The Gryffindor common room
+concepts: [stack with a list, a stack class, extra information per item, monotonic stack, reverse-Polish notation]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: ron
+    line: "(at midnight, by the fire, not looking at you) I've been keeping a list. Of things that annoyed me about the champions. And about you. Since the Goblet."
+  - who: hermione
+    line: "(very carefully) That's... honest, Ron."
+  - who: ron
+    line: "It's a *stack*. Newest on top. (a long breath) Krum's fan club. Pop. Diggory's hair. Pop. You lot reading the feed without me. Pop. (smaller) Me not being picked for anything, ever. ...Pop."
+  - who: narrator
+    line: "Something in the room unknots. Ron goes back to looking at the fire, but he moves along the sofa to make room."
+  - who: ashwood
+    line: "Last in, first out, {name}. Undo, brackets, browser history, and - tonight - grudges. Karkaroff's scoring formula is written the same way. Shall we check whether *he's* been cheating?"
+clue: "Karkaroff's formula is **biased, but published and applied honestly** - every Durmstrang score matches it. **Karkaroff is cleared** (and still smug)."
+outro:
+  - who: karkaroff
+    line: "(appearing in the doorway, oddly pleased to be investigated) Of course my sums are honest. I simply prefer my own champion. Openly. Unlike *some* people in grey robes."
+  - who: ron
+    line: "(when he's gone) Did he just... help?"

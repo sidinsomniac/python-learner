@@ -1,0 +1,23 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: deque-ends
+  type: predict
+  code: |
+    from collections import deque
+
+    q = deque(["Hedwig"])
+    q.append("Errol")
+    q.appendleft("Pig")
+    print(q.popleft(), q.pop(), list(q))
+  why: appendleft adds to the front, popleft takes from the front, and pop takes from the back.
+- id: bfs-shortest
+  type: choice
+  q: Why does breadth-first search find the fewest hops?
+  options: ["It tries the shortest names first", "It explores everything 1 hop away before anything 2 hops away, so the first arrival is the closest", "It sorts the graph first"]
+  answer: 1
+  why: A queue processes places in the order they were discovered, which is ring by ring outwards.
+- id: seen-on-add
+  type: choice
+  q: In BFS, when should a place be marked as seen?
+  options: ["When it's taken out of the queue", "When it's added to the queue", "Only at the goal"]
+  answer: 1
+  why: Marking it on the way in stops it being queued twice while it waits.

@@ -1,0 +1,34 @@
+id: y4-l06
+year: 4
+order: 8
+number: 6
+title: HTTP with Owl Post
+location: The Owlery
+concepts: [HTTP methods, status codes, headers, query parameters, JSON bodies, Retry-After, owl_post]
+exercises: [warmup, core, outstanding]
+files:
+  .owlpost.json: |
+    {
+      "/champions/cedric": {"json": {"name": "Cedric", "school": "Hogwarts", "points": 38}},
+      "/champions/krum": {"json": {"name": "Krum", "school": "Durmstrang", "points": 40}},
+      "/scores": {"json": {"task": 1, "leader": "Krum"}},
+      "/busy": [{"status": 429, "headers": {"Retry-After": "3"}, "json": {"error": "too many owls"}}, {"json": {"ok": true}}],
+      "POST /marks": {"status": 201, "json": {"id": "m-1"}}
+    }
+scene:
+  - who: narrator
+    line: "The Owlery at dusk. Hundreds of owls shuffle on their perches, and every few seconds one drops into the air with a Ministry seal on its leg."
+  - who: hermione
+    line: "(with Winky, who is pretending not to be there) Every owl is a request. Winky says they come back with a number tied on - two hundred means fine, four hundred and something means *you* did it wrong, five hundred means *they* did."
+  - who: winky
+    line: "(barely audible) And four-two-nine means too many owls, miss. Wait, then try again. Winky waits a great deal. Only for some names."
+  - who: fleur
+    line: "(arriving, wind-blown, holding a slip of parchment) Mine says four-two-nine all morning. At six in the morning! Nobody is busy at six in the morning."
+  - who: ashwood
+    line: "Today you speak HTTP yourself, {name}, through the Owl Post service. Ask politely, read the answer properly - and notice when the answer isn't really about you."
+clue: "The **429 Too Many Requests** errors hit only **Cedric's and Fleur's** records - never Krum's - even at the quietest hour of the night."
+outro:
+  - who: fleur
+    line: "(very quietly) It is not that the service is busy. It is that it is busy *for us*."
+  - who: winky
+    line: "(twisting her tea towel) Winky did not say anything. Winky only counts owls."

@@ -1,0 +1,67 @@
+tier: core
+type: practice
+title: Waiting for Warmer Fire
+twist: scale - 20,000 readings, so no looking ahead from every day
+task: |
+  Before the First Task, Hagrid logged the dragons' fire temperature each day.
+  Write `days_until_warmer(temps)`: for each day, how many days until a
+  **strictly** hotter reading, or `0` if none ever comes.
+
+  ```python
+  days_until_warmer([73, 74, 75, 71, 69, 72, 76, 73])
+  # -> [1, 1, 4, 2, 1, 1, 0, 0]
+  ```
+
+  Hagrid's full log has 20,000 readings.
+starter: |
+  def days_until_warmer(temps):
+      waits = []
+      for i, t in enumerate(temps):
+          wait = 0
+          for j in range(i + 1, len(temps)):
+              if temps[j] > t:
+                  wait = j - i
+                  break
+          waits.append(wait)
+      return waits
+tests: |
+  def test_example():
+      fn = student_function("days_until_warmer")
+      got = call(fn, [73, 74, 75, 71, 69, 72, 76, 73])
+      check(got == [1, 1, 4, 2, 1, 1, 0, 0], f"You gave {got!r}.")
+
+  def test_edges():
+      fn = student_function("days_until_warmer")
+      check(call(fn, []) == [], "No readings, no waits.")
+      check(call(fn, [50]) == [0], "One reading never gets warmer.")
+      check(call(fn, [60, 60, 61]) == [2, 1, 0], "Equal isn't warmer: the first 60 waits 2 days.")
+      check(call(fn, [90, 80, 70]) == [0, 0, 0], "Falling temperatures never get warmer.")
+
+  def test_full_log():
+      fn = student_function("days_until_warmer")
+      temps = list(range(20000, 0, -1)) + [30000]
+      got = timed(fn, temps, limit=1.5, question="Correct, but slow on 20,000 readings. Instead of looking ahead from every day, could the days still waiting be kept on a stack?")
+      check(got[0] == 20000 and got[19999] == 1 and got[-1] == 0, "The waits for the long log are wrong.")
+hints:
+  nudge: Walk forwards. Keep the days that haven't found a warmer day yet, on a stack. A new reading may settle several of them at once.
+  question: Which waiting days does today's reading settle, and why are they always on top of the stack?
+  pseudocode: |
+    waits = a list of zeros, one per day
+    waiting = an empty stack of day numbers
+    for each day i and temperature t:
+        while waiting isn't empty and the temperature on the top day is lower than t:
+            pop that day d, and set its wait to i minus d
+        push i
+    give back waits
+  flaw: If [60, 60, 61] gives [1, 1, 0], you treated "equal" as warmer - only a strictly hotter reading settles a day.
+  analogous: |
+    ```python
+    def next_louder(volumes):
+        answer = [None] * len(volumes)
+        pending = []
+        for i, v in enumerate(volumes):
+            while pending and volumes[pending[-1]] < v:
+                answer[pending.pop()] = v
+            pending.append(i)
+        return answer
+    ```

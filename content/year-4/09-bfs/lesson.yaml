@@ -1,0 +1,25 @@
+id: y4-l07
+year: 4
+order: 9
+number: 7
+title: "★ Queues and Breadth-First Search"
+location: The Owlery, on the route map
+concepts: [collections.deque, queues, breadth-first search, visited sets, shortest path in steps, BFS on grids, multi-source BFS]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "Pinned across the Owlery wall is the Ministry's official route map: every relay tower between Hogwarts and London, joined by thin red threads."
+  - who: neville
+    line: "(squinting at it) It's like the roots of a Mandrake. You don't follow one root all the way down. You go round the plant, one ring at a time."
+  - who: hermione
+    line: "(staring at him) Neville, that's - that's exactly breadth-first search."
+  - who: neville
+    line: "(going red) Is it? Sprout says it's how you find the nearest healthy root without digging up the whole pot."
+  - who: ashwood
+    line: "A queue, {name}: first in, first out, like owls waiting at the window. Explore everything one hop away, then two hops, then three - and the first time you reach the Ministry, you've found the shortest route."
+clue: "The shortest official route from Hogwarts to the Ministry is **3 hops**. Every message the feed actually sends takes **4**. The extra hop is **R9**."
+outro:
+  - who: neville
+    line: "(very quietly) One extra root that isn't on the map. In a Mandrake, that's where the rot starts."
+  - who: hermione
+    line: "(already writing to Winky) Then we find out what's growing in R9."

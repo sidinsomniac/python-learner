@@ -1,0 +1,70 @@
+tier: review
+type: practice
+title: Trust, but Check
+files:
+  .owlpost.json: |
+    {
+      "/champions/krum": {"json": {"name": "Krum", "points": 40}},
+      "/champions/cedric": {"json": {"name": "Cedric", "points": "thirty-eight"}},
+      "/champions/fleur": {"text": "<html>owl down</html>"}
+    }
+task: |
+  Write `points_of(name)`: fetch `/champions/<name in lower case>` and return
+  the champion's `points` as a whole number.
+
+  - `404`: raise `KeyError(name)`.
+  - Any other failure status: `raise_for_status()`.
+  - If the body isn't JSON, or `points` is missing or isn't a whole number
+    (an `int`, not a `bool`), raise `ValueError`.
+
+  ```python
+  points_of("Krum")     # -> 40
+  points_of("Cedric")   # raises ValueError
+  ```
+starter: |
+  import owl_post
+
+
+  def points_of(name):
+      return owl_post.get("/champions/" + name.lower()).json()["points"]
+tests: |
+  def test_good():
+      fn = student_function("points_of")
+      check(call(fn, "Krum") == 40, "Krum has 40 points.")
+
+  def test_bad_payloads():
+      fn = student_function("points_of")
+      kind, _ = raised(fn, "Cedric")
+      check(kind == "ValueError", f"'thirty-eight' isn't a whole number: ValueError, not {kind}.")
+      kind, _ = raised(fn, "Fleur")
+      check(kind == "ValueError", f"An HTML body isn't JSON: ValueError, not {kind}.")
+      owl_routes({"/champions/x": {"json": {"points": True}}, "/champions/y": {"json": {"name": "Y"}}})
+      for who in ["x", "y"]:
+          kind, _ = raised(fn, who)
+          check(kind == "ValueError", f"points_of({who!r}) raised {kind}. True isn't a number here, and missing points isn't either.")
+
+  def test_failures():
+      fn = student_function("points_of")
+      kind, _ = raised(fn, "Harry")
+      check(kind == "KeyError", f"A 404 should raise KeyError, not {kind}.")
+      owl_routes({"/champions/krum": {"status": 503}})
+      kind, _ = raised(fn, "Krum")
+      check(kind == "OwlPostError", f"A 503 should go through raise_for_status(), not {kind}.")
+hints:
+  nudge: Check the status first, then whether the body is JSON, then whether points is really a whole number.
+  question: What does `.json()` do with a body that isn't JSON - and how do you tell True apart from a real int?
+  pseudocode: |
+    response = GET the champion's record
+    404 -> raise KeyError; any other failure -> raise_for_status
+    body = the response's JSON (it raises ValueError if it isn't JSON)
+    points = the body's points; if it's a bool, or not an int, raise ValueError
+    give back points
+  flaw: If True slips through as 1, check for bool before int - bool is a kind of int.
+  analogous: |
+    ```python
+    def safe_count(data):
+        n = data.get("count")
+        if isinstance(n, bool) or not isinstance(n, int):
+            raise ValueError("count must be a whole number")
+        return n
+    ```

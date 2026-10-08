@@ -1,0 +1,53 @@
+tier: warmup
+type: practice
+title: One Champion's Score
+task: |
+  A First Task payload arrives as JSON **text**:
+
+  ```json
+  {"task": 1, "scores": [{"champion": "Cedric", "score": 38}, {"champion": "Krum", "score": 40}]}
+  ```
+
+  Write `score_of(payload, champion)`: that champion's score, or `None` if
+  they aren't in the payload.
+
+  ```python
+  score_of(payload, "Krum")    # -> 40
+  score_of(payload, "Harry")   # -> None
+  ```
+starter: |
+  def score_of(payload, champion):
+      return payload["scores"][champion]
+tests: |
+  import json
+
+  def test_scores():
+      fn = student_function("score_of")
+      payload = json.dumps({"task": 1, "scores": [{"champion": "Cedric", "score": 38}, {"champion": "Krum", "score": 40}]})
+      got = call(fn, payload, "Krum")
+      check(got == 40, f"score_of(payload, 'Krum') gave {got!r}. The payload is text - what turns it into data?")
+      check(call(fn, payload, "Cedric") == 38, "Cedric scored 38.")
+      check(call(fn, payload, "Harry") is None, "A champion who isn't there gives None.")
+
+  def test_empty():
+      fn = student_function("score_of")
+      check(call(fn, '{"task": 2, "scores": []}', "Fleur") is None, "No scores at all: None.")
+hints:
+  nudge: First turn the text into Python data. Then look through the list of scores.
+  question: After loading, is `scores` a dict keyed by champion, or a list of little dicts?
+  pseudocode: |
+    data = the payload text loaded as JSON
+    for each entry in the data's scores:
+        if the entry's champion is the one asked for: give back its score
+    give back None
+  flaw: If you get "string indices must be integers", you're indexing the text itself - load it first.
+  analogous: |
+    ```python
+    import json
+
+    def owl_speed(text, name):
+        for owl in json.loads(text)["owls"]:
+            if owl["name"] == name:
+                return owl["speed"]
+        return None
+    ```

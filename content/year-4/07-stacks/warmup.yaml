@@ -1,0 +1,89 @@
+tier: warmup
+type: practice
+title: The Scoreboard That Knows Its Lowest
+task: |
+  Write a class `Scoreboard`:
+
+  - `push(score)` adds a score on top;
+  - `pop()` removes and returns the top score;
+  - `top()` returns the top score without removing it;
+  - `lowest()` returns the lowest score currently on the board, in **O(1)**:
+    no searching.
+
+  `pop`, `top` and `lowest` on an empty board raise
+  `IndexError("empty scoreboard")`.
+
+  ```python
+  board = Scoreboard()
+  for s in [7, 3, 9]:
+      board.push(s)
+  print(board.lowest(), board.top())   # -> 3 9
+  board.pop()
+  board.pop()
+  print(board.lowest())                # -> 7
+  ```
+
+  The examiners push 20,000 scores and ask for the lowest after every one.
+starter: |
+  class Scoreboard:
+      def __init__(self):
+          self.scores = []
+
+      def push(self, score):
+          self.scores.append(score)
+
+      def lowest(self):
+          return min(self.scores)
+tests: |
+  def test_example():
+      Scoreboard = student_class("Scoreboard")
+      board = call(Scoreboard)
+      for s in [7, 3, 9]:
+          call(board.push, s)
+      check(call(board.lowest) == 3 and call(board.top) == 9, "After 7, 3, 9: lowest is 3 and top is 9.")
+      check(call(board.pop) == 9, "pop() should give back the top score.")
+      call(board.pop)
+      check(call(board.lowest) == 7, "After popping 9 and 3, the lowest left is 7.")
+
+  def test_repeats_and_empty():
+      Scoreboard = student_class("Scoreboard")
+      board = call(Scoreboard)
+      for s in [5, 2, 2, 8]:
+          call(board.push, s)
+      call(board.pop)
+      call(board.pop)
+      check(call(board.lowest) == 2, "Two 2s were pushed and only one popped - the lowest is still 2.")
+      empty = call(Scoreboard)
+      for method in ["pop", "top", "lowest"]:
+          kind, message = raised(getattr(empty, method))
+          check(kind == "IndexError" and message == "empty scoreboard", f"{method}() on an empty board raised {kind}: {message!r}. It should be IndexError('empty scoreboard').")
+
+  def test_fast_lowest():
+      Scoreboard = student_class("Scoreboard")
+      board = call(Scoreboard)
+      def run():
+          total = 0
+          for s in range(20000, 0, -1):
+              board.push(s)
+              total += board.lowest()
+          return total
+      got = timed(run, limit=1.5, question="Correct, but lowest() is slow: it searches the whole board each time. What could each level remember when it's pushed?")
+      check(got == sum(range(1, 20001)), "The running lowest values are wrong.")
+hints:
+  nudge: When a score is pushed, you already know the lowest score beneath it. Store that alongside the score.
+  question: If each level remembers "the lowest from here down", what happens to that answer when the top is popped?
+  pseudocode: |
+    keep a list of (score, lowest so far) pairs
+    push: the new lowest is the smaller of the score and the previous level's lowest (or just the score if empty)
+    pop / top / lowest: if empty, raise the error; otherwise use the top pair
+  flaw: If lowest() is right but slow, it's still calling min() over the whole list each time.
+  analogous: |
+    ```python
+    class Climb:
+        def __init__(self):
+            self.steps = []          # (height, highest so far)
+
+        def up(self, h):
+            peak = max(h, self.steps[-1][1]) if self.steps else h
+            self.steps.append((h, peak))
+    ```

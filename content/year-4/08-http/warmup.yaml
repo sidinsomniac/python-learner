@@ -1,0 +1,65 @@
+tier: warmup
+type: practice
+title: Fetching a Champion
+files:
+  .owlpost.json: |
+    {
+      "/champions/cedric": {"json": {"name": "Cedric", "school": "Hogwarts", "points": 38}},
+      "/champions/fleur": {"json": {"name": "Fleur", "school": "Beauxbatons", "points": 39}},
+      "/champions/krum": {"json": {"name": "Krum", "school": "Durmstrang", "points": 40}}
+    }
+task: |
+  The Owl Post service keeps each champion's record at
+  `/champions/<name>` (the name in lower case). Write `fetch_record(name)`:
+
+  - send a GET for that champion's record;
+  - on `200`, return the record (the JSON body, as a dict);
+  - on `404`, return `None`.
+
+  ```python
+  fetch_record("Krum")
+  # -> {'name': 'Krum', 'school': 'Durmstrang', 'points': 40}
+  fetch_record("Harry")
+  # -> None
+  ```
+starter: |
+  import owl_post
+
+
+  def fetch_record(name):
+      return owl_post.get("/champions/" + name)
+tests: |
+  def test_found():
+      fn = student_function("fetch_record")
+      got = call(fn, "Krum")
+      check(got == {"name": "Krum", "school": "Durmstrang", "points": 40}, f"fetch_record('Krum') gave {got!r}. Did you ask for /champions/krum (lower case), and turn the body into a dict?")
+      check(call(fn, "cedric")["points"] == 38, "A name already in lower case works too.")
+
+  def test_missing():
+      fn = student_function("fetch_record")
+      got = call(fn, "Harry")
+      check(got is None, f"For an unknown champion you gave {got!r}. What status code comes back, and what should you return?")
+
+  def test_one_get():
+      fn = student_function("fetch_record")
+      call(fn, "Fleur")
+      sent = owl_requests()
+      check(len(sent) == 1 and sent[0]["method"] == "GET" and sent[0]["path"] == "/champions/fleur", f"One GET to /champions/fleur was expected; the service saw {[(r['method'], r['path']) for r in sent]}.")
+hints:
+  nudge: Build the path from the lower-cased name, send the GET, then look at the status code before touching the body.
+  question: Which part of the response holds the number that says whether it worked?
+  pseudocode: |
+    response = a GET to /champions/ plus the name in lower case
+    if the status code is 200: give back the body as JSON
+    give back None
+  flaw: If you get back <Response [200]>, you returned the response itself - ask it for its JSON.
+  analogous: |
+    ```python
+    import owl_post
+
+    def latest_scores():
+        r = owl_post.get("/scores")
+        if r.status_code == 200:
+            return r.json()
+        return {}
+    ```

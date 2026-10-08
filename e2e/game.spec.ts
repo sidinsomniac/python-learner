@@ -693,3 +693,22 @@ test("Year 4 opens after the Third Year Trial, and grades a class", async ({ pag
   await page.getByTestId("cast").click();
   await expect(page.getByTestId("reward")).toBeVisible();
 });
+
+test("an Owl Post exercise talks to the fake service in the browser", async ({ page }) => {
+  const before = ["y4-l01", "y4-l02", "y4-l03a", "y4-l03b", "y4-r1", "y4-l04", "y4-l05"];
+  await seed(page, { bestLevel: 12, exercises: completed([...YEAR1, "y1-trial", ...YEAR2, "y2-trial", ...YEAR3, "y3-trial", ...before]) });
+  await page.goto("/#/lesson/y4-l06");
+  await page.getByTestId("tab-warmup").click();
+  await waitForPython(page);
+  // The service's routes file is machinery: it isn't shown on the desk.
+  await expect(page.getByTestId("desk-files")).toHaveCount(0);
+  await setCode(page, 'import owl_post\n\nprint(owl_post.get("/champions/krum").json()["school"])\n');
+  await page.getByTestId("run").click();
+  await expect(page.getByTestId("console")).toContainText("Durmstrang");
+  await setCode(
+    page,
+    'import owl_post\n\n\ndef fetch_record(name):\n    r = owl_post.get("/champions/" + name.lower())\n    if r.status_code == 200:\n        return r.json()\n    return None\n',
+  );
+  await page.getByTestId("cast").click();
+  await expect(page.getByTestId("reward")).toBeVisible();
+});

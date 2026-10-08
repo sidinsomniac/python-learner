@@ -1,0 +1,26 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: pop-order
+  type: predict
+  code: |
+    stack = []
+    for t in ["8", "2", "-"]:
+        if t == "-":
+            b = stack.pop()
+            a = stack.pop()
+            stack.append(a - b)
+        else:
+            stack.append(int(t))
+    print(stack)
+  why: The first number popped (2) is the right-hand side, so the result is 8 - 2.
+- id: truncate-zero
+  type: choice
+  q: "Which gives -3 for -7 divided by 2, truncating towards zero?"
+  options: ["-7 // 2", "int(-7 / 2)", "round(-7 / 2)"]
+  answer: 1
+  why: "// rounds down (to -4); int() of the true quotient chops off the fraction, towards zero."
+- id: monotonic-cost
+  type: choice
+  q: Why is the "next warmer day" stack solution O(n)?
+  options: ["Python's while loops are fast", "Each day is pushed once and popped at most once", "It stops early on the first warmer day"]
+  answer: 1
+  why: Over the whole run there can't be more pops than pushes, so the inner loop does O(n) work in total.

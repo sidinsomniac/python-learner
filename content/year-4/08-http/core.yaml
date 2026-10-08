@@ -1,0 +1,86 @@
+tier: core
+type: practice
+title: Polite in the Face of 429
+twist: edge case - 404, 429 with Retry-After, and 500, each handled differently
+files:
+  .owlpost.json: |
+    {
+      "/champions/cedric": {"json": {"name": "Cedric", "school": "Hogwarts", "points": 38}},
+      "/champions/fleur": {"json": {"name": "Fleur", "school": "Beauxbatons", "points": 39}},
+      "/champions/krum": {"json": {"name": "Krum", "school": "Durmstrang", "points": 40}}
+    }
+task: |
+  Write `fetch_all(names)`: a dict from each name to that champion's record,
+  following these rules for every name:
+
+  - `200`: keep the record.
+  - `404`: the value is `None`; don't retry.
+  - `429`: wait the number of seconds in the `Retry-After` header (use
+    `owl_post.sleep`), then try again.
+  - `500` (or any other 5xx): wait **1** second, then try again.
+  - Never make more than **3 attempts** for one name. If all 3 fail, the
+    value is the string `"unavailable"`.
+
+  Records live at `/champions/<name in lower case>`; keep the names as given
+  in the dict.
+starter: |
+  import owl_post
+
+
+  def fetch_all(names):
+      records = {}
+      for name in names:
+          records[name] = owl_post.get("/champions/" + name.lower()).json()
+      return records
+tests: |
+  OK = {"json": {"name": "Krum", "points": 40}}
+  BUSY = {"status": 429, "headers": {"Retry-After": "4"}, "json": {"error": "too many owls"}}
+  BROKEN = {"status": 500, "json": {"error": "the owl fell over"}}
+
+  def test_plain():
+      fn = student_function("fetch_all")
+      got = call(fn, ["Krum", "Harry"])
+      check(got.get("Krum", {}).get("points") == 40, f"Krum's record came back as {got.get('Krum')!r}.")
+      check("Harry" in got and got["Harry"] is None, "A 404 should give None for that name.")
+      check(len([r for r in owl_requests() if r["path"] == "/champions/harry"]) == 1, "Don't retry a 404 - the champion won't appear by waiting.")
+
+  def test_429_waits():
+      fn = student_function("fetch_all")
+      owl_routes({"/champions/cedric": [BUSY, OK]})
+      got = call(fn, ["Cedric"])
+      check(got["Cedric"] == {"name": "Krum", "points": 40}, f"After one 429 the second try works - you gave {got['Cedric']!r}.")
+      check(owl_clock() == 4, f"The owl clock moved {owl_clock()} seconds. Retry-After said 4.")
+
+  def test_500_and_give_up():
+      fn = student_function("fetch_all")
+      owl_routes({"/champions/fleur": [BROKEN, BROKEN, OK], "/champions/cedric": [BUSY, BUSY, BUSY, OK]})
+      got = call(fn, ["Fleur", "Cedric"])
+      check(got["Fleur"] == {"name": "Krum", "points": 40}, f"Fleur succeeds on the 3rd attempt - you gave {got['Fleur']!r}.")
+      check(got["Cedric"] == "unavailable", f"Cedric fails 3 times, so he's 'unavailable' - you gave {got['Cedric']!r}.")
+      tries = [r["path"] for r in owl_requests()]
+      check(tries.count("/champions/cedric") == 3, f"Cedric was asked {tries.count('/champions/cedric')} times. At most 3 attempts.")
+      check(owl_clock() == 1 + 1 + 4 + 4, f"The owl clock moved {owl_clock()} seconds: 1 + 1 for Fleur's 500s, then 4 + 4 between Cedric's tries (no wait after the last).")
+hints:
+  nudge: For each name, a little loop of up to 3 attempts. Each status code decides whether to stop, wait and retry, or give up.
+  question: After the third failed attempt, should you still wait? And where does the number of seconds to wait come from for a 429?
+  pseudocode: |
+    for each name:
+        result = "unavailable"
+        up to 3 attempts:
+            ask for the record
+            200: keep the body and stop; 404: None and stop
+            otherwise, if this wasn't the last attempt: wait (Retry-After seconds for a 429, 1 second otherwise)
+        records[name] = result
+  flaw: If the clock is 4 seconds too far, you waited after the last attempt too - only wait when there's another attempt to come.
+  analogous: |
+    ```python
+    import owl_post
+
+    def ring_bell(times):
+        for attempt in range(times):
+            r = owl_post.get("/bell")
+            if r.ok:
+                return attempt + 1
+            owl_post.sleep(2)
+        return None
+    ```

@@ -1,0 +1,85 @@
+tier: outstanding
+type: practice
+title: Did the Mark Arrive Intact?
+twist: spec reading - a POST with headers and a body, then a GET to confirm what was stored
+files:
+  .owlpost.json: |
+    {
+      "POST /marks": {"status": 201, "json": {"id": "m-7"}},
+      "/marks/m-7": {"json": {"id": "m-7", "champion": "Fleur", "score": 9, "judge": "Maxime"}}
+    }
+task: |
+  Write `submit_mark(judge, champion, score)`:
+
+  1. POST to `/marks` with the JSON body `{"champion": champion, "score": score}`
+     and the header `X-Judge` set to the judge's name.
+  2. On `201`, the body holds the new mark's `id`. On `400`, raise
+     `ValueError` with the body's `error` message. Any other status: call
+     `raise_for_status()` (which raises `owl_post.OwlPostError`).
+  3. **Confirm it:** GET `/marks/<id>`. If the stored `score` differs from
+     the one you sent, raise
+     `RuntimeError(f"mark {id} changed in transit: sent {score}, stored {stored}")`.
+  4. Otherwise return the id.
+
+  ```python
+  submit_mark("Maxime", "Fleur", 9)
+  # -> 'm-7'
+  ```
+starter: |
+  import owl_post
+
+
+  def submit_mark(judge, champion, score):
+      r = owl_post.post("/marks", json={"champion": champion, "score": score})
+      return r.json()["id"]
+tests: |
+  def stored(score):
+      return lambda req: {"json": {"id": "m-9", "champion": "Cedric", "score": score}}
+
+  def test_honest():
+      fn = student_function("submit_mark")
+      got = call(fn, "Maxime", "Fleur", 9)
+      check(got == "m-7", f"submit_mark gave {got!r}. The id is in the 201 response's body.")
+      sent = owl_requests()
+      post = [r for r in sent if r["method"] == "POST"]
+      check(post and post[0]["json"] == {"champion": "Fleur", "score": 9}, f"The POST body should be the champion and score - the service saw {post[0]['json'] if post else None!r}.")
+      check(post and post[0]["headers"].get("X-Judge") == "Maxime", "Send the judge's name in the X-Judge header.")
+      check(any(r["method"] == "GET" and r["path"] == "/marks/m-7" for r in sent), "Confirm the mark with a GET to /marks/<id>.")
+
+  def test_changed_in_transit():
+      fn = student_function("submit_mark")
+      owl_routes({"POST /marks": {"status": 201, "json": {"id": "m-9"}}, "/marks/m-9": stored(3)})
+      kind, message = raised(fn, "Bagman", "Cedric", 4)
+      check(kind == "RuntimeError", f"The stored score was 3, not the 4 you sent - that should raise RuntimeError, not {kind}.")
+      check(message == "mark m-9 changed in transit: sent 4, stored 3", f"The message was {message!r}.")
+
+  def test_rejected():
+      fn = student_function("submit_mark")
+      owl_routes({"POST /marks": {"status": 400, "json": {"error": "score must be 0-10"}}})
+      kind, message = raised(fn, "Bagman", "Cedric", 40)
+      check(kind == "ValueError" and message == "score must be 0-10", f"A 400 should raise ValueError with the service's message; got {kind}: {message!r}.")
+      owl_routes({"POST /marks": {"status": 503, "json": {"error": "owls on strike"}}})
+      kind, _ = raised(fn, "Bagman", "Cedric", 4)
+      check(kind == "OwlPostError", f"Any other failure should go through raise_for_status() (OwlPostError), not {kind}.")
+hints:
+  nudge: Two requests, in order - the POST that creates the mark, then the GET that reads it back. Check the status after each.
+  question: Where does the id come from, and what exactly do you compare after the GET?
+  pseudocode: |
+    response = POST /marks with the champion and score as the JSON body, and an X-Judge header
+    400 -> raise ValueError with the body's error message
+    anything other than 201 -> let raise_for_status raise
+    id = the body's id
+    check = GET /marks/ plus the id
+    stored = check's body's score; if it isn't the score sent, raise RuntimeError with the exact message
+    give back the id
+  flaw: If the header test fails, check the spelling - headers is a dict passed with headers=, and the key is X-Judge.
+  analogous: |
+    ```python
+    import owl_post
+
+    def rename_owl(old, new):
+        r = owl_post.post("/owls/rename", json={"from": old, "to": new}, headers={"X-Keeper": "Hagrid"})
+        if r.status_code != 200:
+            r.raise_for_status()
+        return owl_post.get("/owls/" + new).json()
+    ```
