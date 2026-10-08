@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { REVIEW_CARDS } from "../engine/content";
 import harnessSource from "../runtime/harness.py?raw";
 import type { RunOutcome } from "../runtime/types";
-import { fingerprint, forbidden, lessonsUpTo, notUseful, outOfScope, parseCard, runCheck, type Runner } from "./cardCheck";
+import { FEATURES, fingerprint, forbidden, lessonsUpTo, notUseful, outOfScope, parseCard, runCheck, type Runner } from "./cardCheck";
 
 let py: PyodideInterface;
 let run: Runner;
@@ -21,6 +21,14 @@ describe("scope gate", () => {
   it("lets every built-in card through at its own lesson (so the feature table is honest)", () => {
     const misses = REVIEW_CARDS.map((c) => [c.id, outOfScope(c, lessonsUpTo(c.lessonId))]).filter(([, why]) => why);
     expect(misses).toEqual([]);
+  });
+
+  it("points every feature at a real lesson (only the year being built may be ahead)", () => {
+    const known = new Set(REVIEW_CARDS.map((c) => c.lessonId).concat([...lessonsUpTo("y3-trial")]));
+    const ahead = FEATURES.filter((f) => f.taughtIn && !known.has(f.taughtIn)).map((f) => f.taughtIn!);
+    expect(ahead.every((id) => id.startsWith("y4-"))).toBe(true);
+    const classes = card({ type: "predict", code: "class A:\n    pass\nprint(A.__name__)", why: "Classes come in Year 4." })!;
+    expect(outOfScope(classes, lessonsUpTo("y3-trial"))).toBe("classes");
   });
 
   it("rejects syntax the player hasn't learned yet", () => {

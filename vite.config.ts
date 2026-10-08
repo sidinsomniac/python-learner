@@ -1,7 +1,9 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 // The service worker keeps one Python cache per Pyodide version.
-import { version as pyodideVersion } from "./node_modules/pyodide/package.json";
+import pyodidePackage from "./node_modules/pyodide/package.json" with { type: "json" };
+
+const pyodideVersion = pyodidePackage.version;
 
 // DeepSeek's API is reached through this local proxy while the game runs via
 // `npm run dev` / `npm run preview`, which avoids browser CORS restrictions.

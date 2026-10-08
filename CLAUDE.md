@@ -41,6 +41,7 @@ npm run validate-content && npm test && npm run build && CHROMIUM_PATH=/path/to/
 - Review cards come in four types: `choice`, `predict`, `bug` and `complete` (formats in `docs/exercise-design.md`). The validator runs bug and complete cards to prove the answer.
 - Function-style tests use `student_function` with `call()` and `printed()`, `raised()` for spells that should raise, and `recursive()` for spells that must call themselves.
 - File exercises (Year 3 on) put files in `files:` (name → text, as `|` blocks). Every run and test starts from a fresh desk. Tests swap files with `write_files()` and check output with `read_file()`.
+- HTTP exercises (Year 4 on) use `import owl_post`. The service's routes go in a hidden `.owlpost.json` desk file; tests swap them with `owl_routes()` and check the calls with `owl_requests()`. Backoff uses `owl_post.sleep()`, a fake clock (HANDOFF §7).
 - A new Snape rule goes into `review-rules.yaml` in the same commit as the lesson it starts at, or the validator fails.
 - Reference solutions must pass Snape's review rules active at that lesson (`content/review-rules.yaml`).
 

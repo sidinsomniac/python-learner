@@ -197,3 +197,76 @@ describe("exercise tests don't depend on the prompt wording", () => {
     passes(table('"Pick a number x 1: "'), tableYaml, ["7"]);
   });
 });
+
+describe("owl_post, the fake Owl Post service", () => {
+  const routes = (r: object) => ({ ".owlpost.json": JSON.stringify(r) });
+
+  it("answers routes from the desk, with JSON, status codes and headers", () => {
+    const out = run(
+      "import owl_post\nr = owl_post.get('/champions/cedric')\nprint(r.status_code, r.json()['school'], r.ok)\nprint(owl_post.get('https://owlpost.ministry/nowhere').status_code)\n",
+      routes({ "/champions/cedric": { json: { school: "Hogwarts" } } }),
+    );
+    expect(out.error).toBeNull();
+    expect(out.stdout).toBe("200 Hogwarts True\n404\n");
+  });
+
+  it("serves a list of answers in turn, and moves a fake clock instead of sleeping", () => {
+    const out = run(
+      "import owl_post\nfor _ in range(3):\n    r = owl_post.get('/scores')\n    print(r.status_code, r.headers.get('retry-after'))\n    owl_post.sleep(2)\nprint(owl_post.now())\n",
+      routes({ "/scores": [{ status: 429, headers: { "Retry-After": "2" } }, { status: 200, json: [] }] }),
+    );
+    expect(out.stdout).toBe("429 2\n200 None\n200 None\n6.0\n");
+  });
+
+  it("pages through a paged route, and passes query parameters", () => {
+    const out = run(
+      "import owl_post\nr = owl_post.get('/marks', params={'page': 2})\nprint(r.json())\nprint(owl_post.get('/marks?page=9').status_code)\n",
+      routes({ "/marks": { pages: [[1, 2], [3]], key: "marks" } }),
+    );
+    expect(out.stdout).toBe("{'marks': [3], 'page': 2, 'next': None}\n404\n");
+  });
+
+  it("refuses other hosts, and raise_for_status raises OwlPostError", () => {
+    expect(run("import owl_post\nowl_post.get('https://example.com/x')\n").error?.type).toBe("OwlPostError");
+    expect(run("import owl_post\nowl_post.get('/missing').raise_for_status()\n").error?.type).toBe("OwlPostError");
+  });
+
+  it("lets tests swap routes, use functions as routes, and see every request", () => {
+    const tests = [
+      "def test_post():",
+      "    owl_routes({'POST /marks': lambda req: {'status': 201, 'json': {'saved': req.json['score']}}})",
+      "    fn = student_function('send')",
+      "    check(call(fn, 7) == 7, 'should echo the saved score')",
+      "    sent = owl_requests()",
+      "    check(sent[0]['headers'].get('X-Judge') == 'Fleur', 'should send the judge header')",
+    ].join("\n");
+    const ok = grade("import owl_post\n\ndef send(score):\n    r = owl_post.post('/marks', json={'score': score}, headers={'X-Judge': 'Fleur'})\n    return r.json()['saved']\n", tests);
+    expect(ok.failure).toBeNull();
+  });
+
+  it("starts every run from a fresh service", () => {
+    const first = run("import owl_post\nowl_post.sleep(5)\nprint(owl_post.now())\n");
+    const second = run("import owl_post\nprint(owl_post.now())\n");
+    expect(first.stdout).toBe("5.0\n");
+    expect(second.stdout).toBe("0.0\n");
+  });
+});
+
+describe("Year 4's standard library and Snape rules", () => {
+  it("imports dataclasses, enum, heapq, deque and logging in Pyodide", () => {
+    const out = run("from dataclasses import dataclass, field\nfrom enum import Enum\nimport heapq, logging\nfrom collections import deque\nprint('ok')\n");
+    expect(out.error).toBeNull();
+  });
+
+  it("flags a mutable class attribute and print beside a logger", () => {
+    const pass = "def test_ok():\n    pass\n";
+    const shared = grade("class Champion:\n    scores = []\n    def __init__(self, name):\n        self.name = name\n", pass, ["mutable-class-attribute"]);
+    expect(shared.review.map((r) => r.id)).toEqual(["mutable-class-attribute"]);
+    const own = grade("class Champion:\n    def __init__(self, name):\n        self.scores = []\n", pass, ["mutable-class-attribute"]);
+    expect(own.review).toEqual([]);
+    const printer = grade("import logging\nlog = logging.getLogger('owl')\n\ndef fetch():\n    print('fetching')\n", pass, ["print-for-logging"]);
+    expect(printer.review.map((r) => r.id)).toEqual(["print-for-logging"]);
+    const plain = grade("def fetch():\n    print('fetching')\n", pass, ["print-for-logging"]);
+    expect(plain.review).toEqual([]);
+  });
+});
