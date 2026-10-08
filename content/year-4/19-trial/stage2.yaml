@@ -1,0 +1,61 @@
+tier: stage
+type: practice
+title: "Stage 2: The Lake"
+twist: edge case - hostages out of reach, out of time, and a lake with no start
+task: |
+  The lake is a grid of strings: `S` is where you dive in, `#` is rock, `.`
+  is open water, and each capital letter **other than S** is a hostage (each
+  letter appears once). You can swim up, down, left and right, one square a
+  minute; you can swim past a hostage's square.
+
+  Write `rescue(lake, limit)`: the hostages you can reach within `limit`
+  minutes, as `(letter, minutes)` pairs, nearest first, ties alphabetical.
+  If the lake doesn't have exactly one `S`, raise `ValueError`.
+
+  ```python
+  rescue(["S..#R",
+          ".#.#.",
+          "...G."], 6)
+  # -> [('G', 5)]       (R is 8 minutes away, round the rock)
+  ```
+starter: |
+  from collections import deque
+
+
+  def rescue(lake, limit):
+      return []
+tests: |
+  def test_example():
+      fn = student_function("rescue")
+      got = call(fn, ["S..#R", ".#.#.", "...G."], 6)
+      check(got == [("G", 5)], f"You gave {got!r}. G is 5 minutes away; R is 8, round the rock - too far for 6.")
+      check(call(fn, ["S..#R", ".#.#.", "...G."], 8) == [("G", 5), ("R", 8)], "With 8 minutes, R can be reached too.")
+      check(call(fn, ["S#R"], 9) == [], "A hostage walled off by rock is never reached.")
+
+  def test_limits_and_order():
+      fn = student_function("rescue")
+      lake = ["B.S.A", ".....", "C...D"]
+      check(call(fn, lake, 10) == [("A", 2), ("B", 2), ("C", 4), ("D", 4)], "Nearest first; equal times alphabetically.")
+      check(call(fn, lake, 3) == [("A", 2), ("B", 2)], "Only hostages within 3 minutes.")
+      check(call(fn, lake, 0) == [], "With 0 minutes, nobody is rescued.")
+      check(call(fn, ["SAB"], 5) == [("A", 1), ("B", 2)], "You can swim past A to reach B.")
+
+  def test_bad_lakes():
+      fn = student_function("rescue")
+      for lake in [["...", ".A."], ["S.S"]]:
+          kind, _ = raised(fn, lake, 5)
+          check(kind == "ValueError", f"rescue({lake!r}) should raise ValueError - there must be exactly one S.")
+hints:
+  nudge: One breadth-first search from S finds the minutes to every square. Then pick out the hostages.
+  question: What counts as a square you can swim into - and how do you make sure you don't stop at the first hostage?
+  pseudocode: |
+    find every S; if there isn't exactly one, raise ValueError
+    BFS from S over squares that aren't rock, recording minutes
+    for each square holding a capital letter other than S, if reached within the limit: keep (letter, minutes)
+    sort by (minutes, letter)
+  flaw: If B is never found in ["SAB"], your search treats hostages like rock - only # blocks the way.
+  analogous: |
+    ```python
+    def letters_in(grid):
+        return sorted((ch, r, c) for r, row in enumerate(grid) for c, ch in enumerate(row) if ch.isupper())
+    ```

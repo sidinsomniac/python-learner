@@ -1,0 +1,4 @@
+title: Heaps
+icon: "⛰️"
+order: 10
+blurb: When you keep needing the smallest (or largest) of a changing collection, a heap hands it over in O(log n).

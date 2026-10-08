@@ -1,0 +1,25 @@
+id: y4-l14
+year: 4
+order: 18
+number: 14
+title: Designing a Small Service
+location: The judges' tent, the night before the third task
+concepts: [separating responsibilities, a typed data layer, passing a client in, validation at the edge, comparing two systems]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "The judges' tent. Five folding chairs, one long table, and - for the first time - two screens. On the left, Sallow's official scoreboard. On the right, a blank one, waiting for yours."
+  - who: dumbledore
+    line: "(to the judges, mildly) The students have asked to run a second scoreboard tomorrow, beside the Ministry's. I can think of no reason to refuse. Can you?"
+  - who: sallow
+    line: "(smiling, a fraction too late) Of course not, Headmaster. Transparency is the Ministry's watchword. (to you, still smiling) I do hope your little service is... robust."
+  - who: fleur
+    line: "(very quietly, as he turns away) It is."
+  - who: ashwood
+    line: "A service is just pieces that each do one job, {name}: one keeps the data, one talks to the outside world, one decides what's valid. Build it so each piece can be checked on its own - and then let the two screens speak for themselves."
+clue: "The two scoreboards **disagree on every rigged mark** - every doubled entry, every lowered score. Sallow sees the second screen... and leaves the tent."
+outro:
+  - who: cedric
+    line: "(staring at the two screens) That's - that's every mark Judge Five ever gave me."
+  - who: moody
+    line: "(watching the tent flap still swinging where Sallow left) He's not running. Not yet. He's going to make sure the Cup still works."

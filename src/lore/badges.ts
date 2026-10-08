@@ -21,6 +21,8 @@ export const BADGES: Badge[] = [
   { id: "cabinet-detective", name: "Cabinet Detective", icon: "🗝️", description: "Uncover every clue of the Hoarder's Cabinet." },
   { id: "year-3", name: "Third Year Complete", icon: "⏳", description: "Pass the Third Year Trial and free the prisoner of the loop." },
   { id: "loop-detective", name: "Loop Detective", icon: "🕰️", description: "Uncover every clue of the Prisoner of the Loop." },
+  { id: "year-4", name: "Fourth Year Complete", icon: "🏆", description: "Survive the Triwizard Tournament - and keep anyone from touching the Cup." },
+  { id: "relay-detective", name: "Relay Detective", icon: "🦉", description: "Uncover every clue of the Silent Relay." },
   { id: "time-turner", name: "Time-Turner", icon: "⏳", description: "Finish your first Time-Turner review." },
   { id: "streak-3", name: "Three in a Row", icon: "📅", description: "Review on three days in a row." },
   { id: "streak-7", name: "Perfect Attendance", icon: "🗓️", description: "Review on seven days in a row." },

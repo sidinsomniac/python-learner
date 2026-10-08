@@ -1,0 +1,60 @@
+title: The Knight's Path
+leetcodeLike: Minimum Knight Moves
+requires: y4-l07
+order: 2
+complexity:
+  q: On an n × n board, how much work does the BFS do in the worst case?
+  options: ["O(n)", "O(n²): each square at most once, 8 moves each", "O(8ⁿ)"]
+  answer: 1
+  why: There are n² squares and each is queued at most once with a constant 8 moves - trying every move sequence instead would be exponential.
+task: |
+  On Ron's giant chessboard (n × n squares, rows and columns numbered from
+  0), a knight moves in an L: two squares one way and one square at right
+  angles. Write `knight_moves(n, start, goal)`: the fewest moves from `start`
+  to `goal` (each a `(row, col)` pair), never leaving the board, or `-1` if
+  it's impossible.
+
+  ```python
+  knight_moves(8, (0, 0), (7, 7))    # -> 6
+  knight_moves(8, (0, 0), (1, 2))    # -> 1
+  ```
+starter: |
+  from collections import deque
+
+
+  def knight_moves(n, start, goal):
+      return 0
+tests: |
+  def test_examples():
+      fn = student_function("knight_moves")
+      check(call(fn, 8, (0, 0), (7, 7)) == 6, "Corner to corner on a chessboard takes 6 knight moves.")
+      check(call(fn, 8, (0, 0), (1, 2)) == 1, "(1, 2) is one L away.")
+
+  def test_edges():
+      fn = student_function("knight_moves")
+      check(call(fn, 8, (3, 3), (3, 3)) == 0, "Already there: 0 moves.")
+      check(call(fn, 3, (0, 0), (1, 1)) == -1, "On a 3 x 3 board the centre can never be reached.")
+      check(call(fn, 1, (0, 0), (0, 0)) == 0, "A 1 x 1 board: you're already there.")
+      check(call(fn, 8, (0, 0), (1, 1)) == 4, "Near the corner, (1, 1) is surprisingly 4 moves away.")
+
+  def test_big_board():
+      fn = student_function("knight_moves")
+      got = timed(fn, 100, (0, 0), (99, 99), limit=3, question="Correct, but slow on a 100 x 100 board. Is every square queued at most once?")
+      check(got == 66, f"Across a 100 x 100 board takes 66 moves - you gave {got!r}.")
+hints:
+  nudge: Squares are places, knight jumps are the roads. Breadth-first search from the start gives the fewest jumps.
+  question: How do you list the 8 possible jumps - and which ones must you throw away?
+  pseudocode: |
+    jumps = the 8 (dr, dc) pairs made of 1 and 2 with every sign
+    BFS from start with (square, moves); seen holds start
+    take a square: if it's the goal, give back moves
+        for each jump: the new square, if it's on the board and unseen, mark it and queue it
+    nothing left: -1
+  flaw: If (0, 0) to (1, 1) gives 2, your knight is stepping off the board and back - check both coordinates stay between 0 and n - 1.
+  analogous: |
+    ```python
+    KING = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)]
+
+    def king_neighbours(n, r, c):
+        return [(r + dr, c + dc) for dr, dc in KING if 0 <= r + dr < n and 0 <= c + dc < n]
+    ```

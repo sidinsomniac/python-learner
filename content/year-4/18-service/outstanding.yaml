@@ -1,0 +1,59 @@
+tier: outstanding
+type: practice
+title: Two Screens, One Truth
+twist: spec reading - compare two systems by key, where one of them repeats keys
+task: |
+  Both scoreboards publish their marks as lists of `{"id": ..., "score": ...}`.
+  Write `disagreements(ours, theirs)`: every mark id where the two disagree,
+  as `(id, our_score, their_score)` tuples sorted by id.
+
+  - An id missing on one side counts as a disagreement, with `None` for the
+    missing score.
+  - **Theirs may list an id more than once**: the board shows the **last**
+    copy, so compare against that. (Ours never repeats ids.)
+
+  ```python
+  ours = [{"id": "m1", "score": 4}, {"id": "m2", "score": 9}]
+  theirs = [{"id": "m1", "score": 4}, {"id": "m1", "score": 3}, {"id": "m3", "score": 6}]
+  disagreements(ours, theirs)
+  # -> [('m1', 4, 3), ('m2', 9, None), ('m3', None, 6)]
+  ```
+starter: |
+  def disagreements(ours, theirs):
+      found = []
+      for a, b in zip(ours, theirs):
+          if a["score"] != b["score"]:
+              found.append((a["id"], a["score"], b["score"]))
+      return found
+tests: |
+  def test_example():
+      fn = student_function("disagreements")
+      ours = [{"id": "m1", "score": 4}, {"id": "m2", "score": 9}]
+      theirs = [{"id": "m1", "score": 4}, {"id": "m1", "score": 3}, {"id": "m3", "score": 6}]
+      got = call(fn, ours, theirs)
+      check(got == [("m1", 4, 3), ("m2", 9, None), ("m3", None, 6)], f"You gave {got!r}. Compare by id, using theirs' LAST copy of each id.")
+
+  def test_edges():
+      fn = student_function("disagreements")
+      same = [{"id": "a", "score": 1}, {"id": "b", "score": 2}]
+      check(call(fn, same, list(reversed(same))) == [], "The same marks in a different order: no disagreements.")
+      check(call(fn, [], []) == [], "Two empty boards agree.")
+      check(call(fn, [{"id": "z", "score": 0}], []) == [("z", 0, None)], "A score of 0 is still a score - missing on their side.")
+      got = call(fn, [{"id": "b", "score": 5}], [{"id": "b", "score": 2}, {"id": "a", "score": 1}, {"id": "b", "score": 5}])
+      check(got == [("a", None, 1)], f"b's last copy agrees (5); only a disagrees. You gave {got!r}.")
+hints:
+  nudge: Turn each side into a dict from id to score. A dict keeps the last value it's given for a key - which is exactly the board's rule.
+  question: Which ids do you need to look at - only ours, only theirs, or the union of both?
+  pseudocode: |
+    our_scores = id -> score for ours; their_scores = id -> score for theirs (later copies overwrite earlier ones)
+    for each id in the sorted union of both sets of ids:
+        if the two scores differ (a missing one is None): record (id, ours, theirs)
+    give back the records
+  flaw: If a score of 0 vanishes, you tested `if score:` - compare with `!=` and use `.get` for missing ids.
+  analogous: |
+    ```python
+    def changed_prices(old, new):
+        a = {item["name"]: item["price"] for item in old}
+        b = {item["name"]: item["price"] for item in new}
+        return [n for n in sorted(a.keys() | b.keys()) if a.get(n) != b.get(n)]
+    ```

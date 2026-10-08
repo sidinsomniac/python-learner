@@ -68,7 +68,7 @@ npm run dev            # copies Pyodide into public/pyodide, then starts Vite
 | `npm run build` | Typecheck (`tsc -b`) plus a production build into `dist/` |
 | `npm run typecheck` | TypeScript only |
 | `npm test` | Unit tests (Vitest). **151** pass at the moment, including `src/runtime/harness.test.ts`, which runs the real grader in Pyodide. |
-| `npm run validate-content` | Runs every exercise through real Python (Pyodide in Node). **81 lessons, 246 exercises and 24 Auror cases** pass at the moment. `-- auror` checks only the Auror Academy. Add a lesson id prefix to check only part of the content, e.g. `-- y2-l03`. |
+| `npm run validate-content` | Runs every exercise through real Python (Pyodide in Node). **85 lessons, 259 exercises and 32 Auror cases** pass at the moment. `-- auror` checks only the Auror Academy. Add a lesson id prefix to check only part of the content, e.g. `-- y2-l03`. |
 | `npm run e2e` | Browser tests (Playwright). Builds, then serves on port 4173. Set `CHROMIUM_PATH=/path/to/chromium` to use a Chromium you already have (on a Mac with Chrome: `CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). **54** pass at the moment, 14 of them screenshot tests. Service workers are blocked in e2e (`playwright.config.ts`) except in the `offline` test, so `page.route` still sees every request. |
 | `npm run e2e:update` | Refreshes the screenshot baselines in `e2e/visual.spec.ts-snapshots/` after a **deliberate** visual change. Look at the new PNGs before committing them. Baselines are per platform (`-darwin.png`): on another OS, run this once and commit the new set. The tolerance is tight (100 pixels, colour threshold 0.05), because dark-on-dark changes slip under Playwright's defaults. Backdrops are off through reduced motion; the Python chip and due badge are masked. Shared seeding helpers live in `e2e/helpers.ts`. |
 
@@ -360,12 +360,15 @@ location.reload();
    - Each case opens when the lesson it `requires` is done, and has a 15- or 25-minute interview timer (no penalty), a complexity question once solved, and 4 badges.
    - The header link appears after y2-l07, and the Ledger shows solved/total per pattern.
    - **Next:** add patterns as Years 4–7 teach them (linked lists, trees, graphs, DP, heaps). The Year 5 O.W.L.s and the Year 7 Mock Interviews can draw timed mixed sets from here.
-5. **Year 4, The Goblet of Objects: scripted (2026-10-08). The engine support is built (`owl_post`, the scope rows, and Snape's `mutable-class-attribute` and `print-for-logging` in the harness; each rule joins `review-rules.yaml` with its lesson). Batch A is built (2026-10-08): `year.yaml`, y4-l01, y4-l02, y4-l03a, y4-l03b and y4-r1, with 15 exercises and the new cast. `mutable-class-attribute` is on from y4-l01. The `student_class()` helper is added. Batch B is built (2026-10-08): y4-l04 JSON, y4-l05 Stacks, y4-l06 HTTP with Owl Post (the lesson's own `.owlpost.json` drives the lecture's Try-it examples), y4-l07 BFS and y4-r2, with 15 exercises. Batch C is built (2026-10-08): y4-l08 Heaps, y4-l09 Building an API Client, y4-l10 Linked Lists, y4-l11 Errors and Logging (`print-for-logging` is on from here) and y4-r3, with 15 exercises. Batch D (L12–L14, the Trial, year badges and Auror patterns) is next. The build waits for the owner's review of the script.**
-   - The story is "The Silent Relay" in `docs/story.md`: the villain Corvin Sallow, the R9 relay, and the Cup rewired as a Portkey.
-   - The exact lesson table is in `docs/curriculum.md`: 19 units and 58 exercises. Its ★ problems avoid the Auror Academy's cases.
-   - **Build order once approved:**
-     1. engine support: the `owl_post` mock, the `FEATURES` rows, and 2 new Snape rules;
-     2. then content in 4 batches (A: L1–L3b and R1 · B: L4–L7 and R2 · C: L8–L11 and R3 · D: L12–L14, the Trial and new Auror patterns).
+5. ✅ **Year 4, The Goblet of Objects: built (2026-10-08).** 19 units and 58 exercises, with the "Goblet blue fire" theme. The story is "The Silent Relay" in `docs/story.md`. It has its own engine support:
+   - the `owl_post` fake HTTP service (§7);
+   - `student_class()`;
+   - stderr captured and logging reset per run;
+   - Snape's `mutable-class-attribute` (y4-l01) and `print-for-logging` (y4-l11);
+   - the Year 4 `FEATURES` rows;
+   - the badges `year-4` and `relay-detective`.
+   The Auror Academy gained queues and BFS, heaps, linked lists and matrix, with 2 cases each.
+   **Next: Year 5, The Order of Algorithms.** Script it in `docs/story.md` first (the outline is there), then build it in batches as for Year 4. The curriculum lists the `Oracle` mock for its LLM lessons.
 6. **Give every other shop item a purpose** (the owner's rule: everything bought in Diagon Alley must *do* something). Wands, familiars, robes and titles are done (2026-10-03). The 8 new editor themes and the banner backgrounds are done: every item in Diagon Alley now does something.
 7. **The Marauder's Ledger (`#/progress`, `src/ui/Progress.tsx`)** is built. It shows:
    - a 53-week practice heatmap, streaks, Leitner boxes with the 30-day hit rate, the 5 weakest topics, grades per year and the duel record;
@@ -391,6 +394,7 @@ Newest first. Add one line per session or meaningful change: the date, where the
 
 | Date | Where | What changed |
 |---|---|---|
+| 2026-10-08 | Claude Code desktop session | Year 4 batch D, Year 4 complete (§3, §11): y4-l12 Matrix Patterns, y4-l13 Mixed Practice, y4-l14 Designing a Small Service, and the Trial (the Dragon's feed with a stack and queue, the Lake BFS, the paged maze client, the Cup report with a heap). Year 4 badges. 8 new Auror cases in 4 patterns (queues/BFS, heaps, linked lists, matrix); `auror.test.ts` now expects 12 patterns. Counts: 85 lessons, 259 exercises, 32 Auror cases; 151 unit, 54 e2e. |
 | 2026-10-08 | Claude Code desktop session | Year 4 batch C (§3, §8 traps 15–16, §11): y4-l08 Heaps (top three, a live k-th-largest leaderboard, merging timelines), y4-l09 Building an API Client (pagination, backoff on the owl clock, a TTL cache), y4-l10 Linked Lists (middle, reverse twice over, Floyd's loop start), y4-l11 Errors and Logging (custom errors, an error-payload edge, chained re-raise with logs), y4-r3. The harness now captures stderr and resets logging per run. Counts: 81 lessons, 246 exercises; 151 unit, 54 e2e. |
 | 2026-10-08 | Claude Code desktop session | Year 4 batch B (§3, §11): y4-l04 JSON Payloads, y4-l05 Stacks (min-stack, next warmer day, reverse-Polish), y4-l06 HTTP with Owl Post (404/429/500, POST plus confirm), y4-l07 Queues and BFS (reachability, shortest route, multi-source), y4-r2. Counts: 76 lessons, 231 exercises; 150 unit, 54 e2e (an Owl Post exercise solved in the browser). |
 | 2026-10-08 | Claude Code desktop session | Year 4 batch A (§3, §7, §8 traps 12–14, §11): year 4 theme and prologue, 8 new cast, y4-l01 Objects, y4-l02 Dataclasses/Enums/Hints, y4-l03a/b Hashing, y4-r1 (15 exercises). `student_class()` helper; the unused-variable check ignores class-body fields; the validator reports a broken tests block instead of crashing. Counts: 71 lessons, 216 exercises; 150 unit, 53 e2e (Year 4 unlock and a class graded in the browser). |

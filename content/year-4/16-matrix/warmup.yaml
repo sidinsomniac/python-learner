@@ -1,0 +1,44 @@
+tier: warmup
+type: practice
+title: The Map on Its Side
+task: |
+  Write `transpose(grid)`: a **new** grid whose rows are the old grid's
+  columns. The grid can be any rectangle; don't change the original.
+
+  ```python
+  transpose([[1, 2, 3],
+             [4, 5, 6]])
+  # -> [[1, 4], [2, 5], [3, 6]]
+  ```
+starter: |
+  def transpose(grid):
+      return grid
+tests: |
+  def test_rectangles():
+      fn = student_function("transpose")
+      got = call(fn, [[1, 2, 3], [4, 5, 6]])
+      check(got == [[1, 4], [2, 5], [3, 6]], f"You gave {got!r}. Row 0 of the answer is column 0 of the grid.")
+      check(call(fn, [[7]]) == [[7]], "A 1 x 1 grid is its own transpose.")
+      check(call(fn, [[1, 2, 3]]) == [[1], [2], [3]], "One row becomes one column.")
+
+  def test_new_grid():
+      fn = student_function("transpose")
+      grid = [["#", "."], [".", "#"]]
+      got = call(fn, grid)
+      check(grid == [["#", "."], [".", "#"]], "Don't change the original grid.")
+      got[0][0] = "X"
+      check(grid[0][0] == "#", "The answer must be a new grid, not sharing rows with the original.")
+      check(all(isinstance(row, list) for row in got), "Each row of the answer should be a list.")
+hints:
+  nudge: Column c of the old grid becomes row c of the new one.
+  question: How many rows does the answer have - the old number of rows, or of columns?
+  pseudocode: |
+    for each column index c:
+        the new row is [the value at column c of every old row]
+    give back the list of new rows
+  flaw: If you get tuples instead of lists, zip(*grid) gives tuples - turn each into a list.
+  analogous: |
+    ```python
+    def column_sums(grid):
+        return [sum(row[c] for row in grid) for c in range(len(grid[0]))]
+    ```

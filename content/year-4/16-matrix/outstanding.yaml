@@ -1,0 +1,64 @@
+tier: outstanding
+type: practice
+title: The Wardens' Patrol
+twist: spec reading - spiral order on any rectangle, single rows and columns included
+task: |
+  The hedge-wardens patrol the maze from the outside in: along the top row
+  left to right, down the right side, along the bottom right to left, up the
+  left side, then the next ring in, and so on. Write `patrol(grid)`: every
+  square's value, in that order, exactly once.
+
+  ```python
+  patrol([[1, 2, 3, 4],
+          [5, 6, 7, 8],
+          [9, 10, 11, 12]])
+  # -> [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]
+  ```
+
+  Any rectangle, including a single row or column. An empty grid gives `[]`.
+starter: |
+  def patrol(grid):
+      return [x for row in grid for x in row]
+tests: |
+  def test_example():
+      fn = student_function("patrol")
+      got = call(fn, [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]])
+      check(got == [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7], f"You gave {got!r}.")
+
+  def test_shapes():
+      fn = student_function("patrol")
+      check(call(fn, [[1, 2], [3, 4]]) == [1, 2, 4, 3], "A 2 x 2 grid: 1, 2, 4, 3.")
+      got = call(fn, [[1, 2, 3]])
+      check(got == [1, 2, 3], f"A single row is walked once - you gave {got!r}.")
+      got = call(fn, [[1], [2], [3]])
+      check(got == [1, 2, 3], f"A single column is walked once, top to bottom - you gave {got!r}.")
+      check(call(fn, []) == [], "An empty grid has no squares.")
+      check(call(fn, [[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == [1, 2, 3, 6, 9, 8, 7, 4, 5], "A 3 x 3 grid ends in the middle.")
+
+  def test_every_square_once():
+      fn = student_function("patrol")
+      grid = [[r * 37 + c for c in range(37)] for r in range(23)]
+      got = call(fn, grid)
+      check(sorted(got) == sorted(x for row in grid for x in row), "Every square exactly once - no repeats, none missed.")
+      check(got[:37] == grid[0], "The patrol starts along the whole top row.")
+hints:
+  nudge: Keep four boundaries. Walk one side, then move that boundary inwards.
+  question: After walking the top row and the right side, what stops you walking the bottom row again when only one row was left?
+  pseudocode: |
+    top, bottom, left, right = the outer edges
+    while the boundaries haven't crossed:
+        walk the top row (left to right); move top down
+        walk the right column (top to bottom); move right in
+        if there's still a row: walk the bottom row (right to left); move bottom up
+        if there's still a column: walk the left column (bottom to top); move left in
+  flaw: If a single row comes out doubled, you walked the bottom row without checking that top hadn't passed it.
+  analogous: |
+    ```python
+    def border(grid):
+        last = len(grid) - 1
+        edge = list(grid[0])
+        edge += [row[-1] for row in grid[1:]]
+        if last > 0:
+            edge += grid[last][-2::-1]
+        return edge
+    ```

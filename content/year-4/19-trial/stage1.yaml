@@ -1,0 +1,93 @@
+tier: stage
+type: practice
+title: "Stage 1: The Dragon's Feed"
+twist: edge case - retractions, held scores, and events that make no sense
+task: |
+  The First Task's event feed is a list of events. Replay it and return the
+  **true totals**, a dict from champion to points. Write `replay(events)`:
+
+  - `{"type": "score", "champion": c, "points": n}` applies a score at once.
+  - `{"type": "retract"}` undoes the **most recently applied** score (if
+    there is none, ignore it).
+  - `{"type": "hold", "champion": c, "points": n}` keeps a score back, to be
+    applied later.
+  - `{"type": "release"}` applies the **oldest** held score (if none are
+    held, ignore it). Once applied, it can be retracted like any other.
+  - Any other type raises `ValueError(f"unknown event: {type}")`.
+
+  A champion who has had any score applied stays in the totals, even if it
+  was retracted back to 0.
+
+  ```python
+  replay([
+      {"type": "score", "champion": "Krum", "points": 9},
+      {"type": "hold", "champion": "Cedric", "points": 8},
+      {"type": "score", "champion": "Cedric", "points": 3},
+      {"type": "retract"},
+      {"type": "release"},
+  ])
+  # -> {'Krum': 9, 'Cedric': 8}
+  ```
+starter: |
+  from collections import deque
+
+
+  def replay(events):
+      totals = {}
+      for event in events:
+          if event["type"] == "score":
+              totals[event["champion"]] = totals.get(event["champion"], 0) + event["points"]
+      return totals
+tests: |
+  def test_example():
+      fn = student_function("replay")
+      got = call(fn, [
+          {"type": "score", "champion": "Krum", "points": 9},
+          {"type": "hold", "champion": "Cedric", "points": 8},
+          {"type": "score", "champion": "Cedric", "points": 3},
+          {"type": "retract"},
+          {"type": "release"},
+      ])
+      check(got == {"Krum": 9, "Cedric": 8}, f"You gave {got!r}. The 3 is retracted; then the held 8 is released.")
+
+  def test_order_of_holds_and_retracts():
+      fn = student_function("replay")
+      events = [
+          {"type": "hold", "champion": "Fleur", "points": 5},
+          {"type": "hold", "champion": "Fleur", "points": 2},
+          {"type": "release"},
+          {"type": "score", "champion": "Krum", "points": 4},
+          {"type": "retract"},
+          {"type": "retract"},
+          {"type": "release"},
+          {"type": "release"},
+          {"type": "retract"},
+          {"type": "retract"},
+      ]
+      got = call(fn, events)
+      check(got == {"Fleur": 0, "Krum": 0}, f"You gave {got!r}. Holds release oldest first; retracts undo newest first; extra ones are ignored; champions stay at 0.")
+
+  def test_unknown():
+      fn = student_function("replay")
+      check(call(fn, []) == {}, "An empty feed gives empty totals.")
+      kind, message = raised(fn, [{"type": "score", "champion": "A", "points": 1}, {"type": "rewrite"}])
+      check(kind == "ValueError" and message == "unknown event: rewrite", f"An unknown event should raise ValueError('unknown event: rewrite'), not {kind}: {message!r}.")
+hints:
+  nudge: Two structures - applied scores (newest undone first) and held scores (oldest released first).
+  question: When a held score is released, where must it go so that a later retract can undo it?
+  pseudocode: |
+    totals = {}; applied = a stack; held = a queue
+    to apply (champion, points): add to totals, push onto applied
+    score -> apply; hold -> add to the back of held
+    retract -> if applied isn't empty: pop it and take its points away
+    release -> if held isn't empty: take the front and apply it
+    anything else -> raise ValueError with the exact message
+  flaw: If Fleur ends with 5 instead of 0, a released score went into totals but not onto the applied stack.
+  analogous: |
+    ```python
+    from collections import deque
+
+    printed, waiting = [], deque(["a", "b"])
+    printed.append(waiting.popleft())
+    printed.pop()
+    ```

@@ -1,0 +1,20 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: shared-rows
+  type: predict
+  code: |
+    grid = [[0] * 2] * 2
+    grid[0][0] = 9
+    print(grid)
+  why: Multiplying a list of rows repeats the same row object, so one change shows up in every row.
+- id: transpose-shape
+  type: choice
+  q: A grid has 3 rows and 5 columns. Its transpose has...
+  options: ["3 rows and 5 columns", "5 rows and 3 columns", "15 rows of 1"]
+  answer: 1
+  why: Every column becomes a row, so the shape swaps.
+- id: diagonal-swap
+  type: choice
+  q: Swapping `grid[r][c]` with `grid[c][r]` for every r and c (not just c > r) leaves the grid...
+  options: ["Transposed", "Exactly as it was - every pair is swapped twice", "Rotated"]
+  answer: 1
+  why: Each pair is visited from both sides, so each swap is undone. Only swap when c > r.

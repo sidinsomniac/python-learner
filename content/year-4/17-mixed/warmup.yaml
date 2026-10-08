@@ -1,0 +1,57 @@
+tier: warmup
+type: practice
+title: "Envelope One: The Alibi Hours"
+task: |
+  Two lists of hours (whole numbers): when Sallow says he was in his office,
+  and when the elves logged someone in R9. Write `overlap(claimed, logged)`:
+  the hours that appear in **both**, each once, in the order they first
+  appear in `claimed`.
+
+  ```python
+  overlap([23, 0, 1, 23, 2], [2, 0, 5, 0])
+  # -> [0, 2]
+  ```
+
+  Each list can hold 20,000 hours.
+starter: |
+  def overlap(claimed, logged):
+      found = []
+      for hour in claimed:
+          if hour in logged and hour not in found:
+              found.append(hour)
+      return found
+tests: |
+  def test_example():
+      fn = student_function("overlap")
+      check(call(fn, [23, 0, 1, 23, 2], [2, 0, 5, 0]) == [0, 2], "0 and 2 appear in both, in claimed's order.")
+
+  def test_edges():
+      fn = student_function("overlap")
+      check(call(fn, [], [1]) == [] and call(fn, [1], []) == [], "If either list is empty, nothing overlaps.")
+      check(call(fn, [3, 3, 3], [3]) == [3], "Each hour once.")
+      check(call(fn, [5, 4, 3], [3, 4, 5]) == [5, 4, 3], "Order follows claimed, not logged.")
+
+  def test_big():
+      fn = student_function("overlap")
+      claimed = list(range(20000))
+      logged = list(range(10000, 30000))
+      got = timed(fn, claimed, logged, limit=1.5, question="Correct, but slow: `in` on a list checks every item. Which structure answers 'is it there?' in one step?")
+      check(got == list(range(10000, 20000)), "The big overlap is wrong.")
+hints:
+  nudge: Two questions per hour - is it in the other list, and have I already kept it? Both are "seen it before?" questions.
+  question: Which structure answers "is it there?" in one step, for both of those questions?
+  pseudocode: |
+    logged_set = the logged hours as a set; kept = an empty set; found = an empty list
+    for each hour in claimed:
+        if it's in logged_set and not yet kept: keep it, and add it to found
+    give back found
+  flaw: If it's right but slow, `hour in logged` is scanning a list - make it a set first.
+  analogous: |
+    ```python
+    def first_shared(a, b):
+        b_set = set(b)
+        for x in a:
+            if x in b_set:
+                return x
+        return None
+    ```

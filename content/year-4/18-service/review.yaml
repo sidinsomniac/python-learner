@@ -1,0 +1,20 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: dict-last-wins
+  type: predict
+  code: |
+    board = [{"id": "m1", "score": 4}, {"id": "m1", "score": 3}]
+    shown = {m["id"]: m["score"] for m in board}
+    print(shown)
+  why: When a key repeats, a dict keeps the last value assigned to it.
+- id: inject-client
+  type: choice
+  q: "Why write `Scoreboard(client)` instead of creating the client inside Scoreboard?"
+  options: ["Python needs every class to take a parameter", "So a test can pass in a fake client, and the scoreboard never depends on the real service", "It uses less memory"]
+  answer: 1
+  why: Passing dependencies in keeps each piece testable on its own.
+- id: union-keys
+  type: choice
+  q: To find every id where two dicts disagree, which ids must you check?
+  options: ["Only the first dict's", "Only the ids in both", "The union of both sets of ids"]
+  answer: 2
+  why: An id that only one side has is a disagreement too, so check every id in either.

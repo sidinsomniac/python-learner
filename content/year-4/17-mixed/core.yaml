@@ -1,0 +1,64 @@
+tier: core
+type: practice
+title: "Envelope Two: Undo, Redo"
+twist: scale - 20,000 actions, and the redo history has rules
+task: |
+  The judges' scoring tablet keeps a history. Write `final_marks(actions)`:
+  replay a list of actions and return the marks left, in order.
+
+  - `"add <mark>"` adds a mark (any text after `add `);
+  - `"undo"` removes the most recent mark still on the board (nothing to undo? ignore it);
+  - `"redo"` puts back the most recently undone mark (nothing to redo? ignore it);
+  - a new `add` **clears** everything that could have been redone.
+
+  ```python
+  final_marks(["add 7", "add 9", "undo", "add 4", "redo", "undo", "redo"])
+  # -> ['7', '4']
+  ```
+starter: |
+  def final_marks(actions):
+      board = []
+      for action in actions:
+          if action.startswith("add "):
+              board.append(action[4:])
+          elif action == "undo":
+              board.pop(0)
+      return board
+tests: |
+  def test_example():
+      fn = student_function("final_marks")
+      got = call(fn, ["add 7", "add 9", "undo", "add 4", "redo", "undo", "redo"])
+      check(got == ["7", "4"], f"You gave {got!r}. The 'add 4' cleared the redo of 9.")
+
+  def test_edges():
+      fn = student_function("final_marks")
+      check(call(fn, ["undo", "redo"]) == [], "Undo and redo with nothing to act on are ignored.")
+      check(call(fn, ["add a", "add b", "undo", "undo", "redo", "redo"]) == ["a", "b"], "Two undos, then two redos, restore both in order.")
+      check(call(fn, ["add a", "undo", "undo", "redo", "redo"]) == ["a"], "Extra undos and redos are ignored.")
+      check(call(fn, ["add two words"]) == ["two words"], "The mark is everything after 'add '.")
+
+  def test_long_history():
+      fn = student_function("final_marks")
+      actions = []
+      for i in range(10000):
+          actions += [f"add {i}", "undo"] if i % 2 else [f"add {i}"]
+      actions += ["redo"]
+      got = timed(fn, actions, limit=1.5, question="Correct, but slow on 20,000 actions. Are you removing from the front of a list, or copying it?")
+      check(got == [str(i) for i in range(0, 10000, 2)] + ["9999"], "The long history replays wrongly.")
+hints:
+  nudge: The board is a stack, and so is the list of undone marks.
+  question: When a new mark is added, why can't an old undone mark be redone any more?
+  pseudocode: |
+    board = an empty stack; undone = an empty stack
+    for each action:
+        add: push the mark onto board, and empty undone
+        undo: if board has marks, move its top onto undone
+        redo: if undone has marks, move its top back onto board
+    give back board
+  flaw: If the example gives ['7', '4', '9'], a new add didn't clear the undone stack.
+  analogous: |
+    ```python
+    back, forward = ["home", "news"], []
+    forward.append(back.pop())     # browser back
+    back.append(forward.pop())     # browser forward
+    ```

@@ -1,0 +1,25 @@
+id: y4-l13
+year: 4
+order: 17
+number: 13
+title: "★ Mixed Practice I"
+location: Moody's vigilance drill, in the Room of Requirement
+concepts: [choosing a structure, dict and set, two stacks, a heap of end times, reading a problem for its shape]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: moody
+    line: "(slamming three sealed envelopes on the desk) Three problems. You don't know what's in them. Neither will you in an interview. CONSTANT VIGILANCE!"
+  - who: moody
+    line: "The trick isn't the code. It's the first thirty seconds. What *shape* is the problem? Lookup? Last-in-first-out? Always-the-smallest? Pick the wrong tool and you'll still be digging at midnight."
+  - who: hermione
+    line: "(whispering) It's like the S.P.E.W. leaflets. Once you know who you're writing for, the words come by themselves."
+  - who: ron
+    line: "(cracking his knuckles, unexpectedly cheerful) Right. Envelope one. Let's have it."
+  - who: ashwood
+    line: "Before you write a line, {name}, say out loud which structure each problem wants - and why. Then the code is the easy part."
+clue: "Everything fits together now: the **doubled marks**, the **throttling**, the **R9 relay**, the **portkey page** and the **suppressed log line**. One file of evidence, all from data the Ministry didn't produce."
+outro:
+  - who: moody
+    line: "(reading your evidence file twice, very slowly) That'll do. That'll more than do. (he pockets it) Now we need the judges to *see* it with their own eyes."
+  - who: ron
+    line: "(grinning at you) Three for three. Your face when the heap one worked."

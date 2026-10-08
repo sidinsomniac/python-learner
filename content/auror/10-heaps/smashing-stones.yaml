@@ -1,0 +1,68 @@
+title: The Smashing Stones
+leetcodeLike: Last Stone Weight
+requires: y4-l08
+order: 1
+complexity:
+  options: ["O(n²)", "O(n log n)", "O(n)", "O(log n)"]
+  answer: 1
+  why: Each smash pops twice and pushes at most once, O(log n) each, and there are at most n smashes. Re-sorting the whole list before every smash would be O(n² log n).
+task: |
+  Hagrid's Blast-Ended Skrewts smash stones together. Each round, the two
+  **heaviest** stones collide: if they weigh the same, both are destroyed;
+  otherwise the lighter one is destroyed and the heavier one loses the
+  lighter one's weight. Write `last_stone(weights)`: the weight of the stone
+  left at the end, or `0` if none is left.
+
+  ```python
+  last_stone([2, 7, 4, 1, 8, 1])   # -> 1
+  last_stone([3, 3])               # -> 0
+  ```
+
+  The Skrewts have 20,000 stones to get through.
+starter: |
+  import heapq
+
+
+  def last_stone(weights):
+      return max(weights) if weights else 0
+tests: |
+  import random
+
+  def test_examples():
+      fn = student_function("last_stone")
+      check(call(fn, [2, 7, 4, 1, 8, 1]) == 1, "8 and 7 leave 1, then 4 and 2 leave 2, then 2 and 1 leave 1, then 1 and 1 vanish: 1 is left.")
+      check(call(fn, [3, 3]) == 0, "Two equal stones destroy each other: 0.")
+
+  def test_edges():
+      fn = student_function("last_stone")
+      check(call(fn, []) == 0, "No stones: 0.")
+      check(call(fn, [9]) == 9, "One stone is never smashed.")
+      weights = [5, 5, 5]
+      call(fn, weights)
+      check(weights == [5, 5, 5], "Don't change the list you were given.")
+
+  def test_many():
+      fn = student_function("last_stone")
+      rng = random.Random(46)
+      weights = [rng.randrange(1, 1000) for _ in range(20000)]
+      got = timed(fn, weights, limit=2, question="Correct, but slow for 20,000 stones. Re-sorting every round is costly - what always hands you the heaviest?")
+      check(isinstance(got, int) and 0 <= got < 1000, "The answer for 20,000 stones looks wrong.")
+hints:
+  nudge: You always need the two heaviest stones, and the leftover goes back in. That's a heap's job - but heapq only knows "smallest".
+  question: How can a min-heap give you the heaviest stone first?
+  pseudocode: |
+    heap = every weight, negated, made into a heap
+    while there are at least two stones:
+        take the two heaviest (negate them back)
+        if they differ, push the difference (negated)
+    give back the remaining stone's weight, or 0
+  flaw: If the answer is the smallest stones' result, you forgot to negate - heapq pops the lightest first.
+  analogous: |
+    ```python
+    import heapq
+
+    def two_biggest(nums):
+        h = [-n for n in nums]
+        heapq.heapify(h)
+        return -heapq.heappop(h), -heapq.heappop(h)
+    ```

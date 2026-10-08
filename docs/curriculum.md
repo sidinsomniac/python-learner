@@ -212,7 +212,7 @@ The story is [The Prisoner of the Loop](story.md#year-3-the-prisoner-of-the-loop
 
 Shortest paths are left for Year 4's breadth-first search, so the Trial asks only whether the exit can be reached and how much of the maze can be reached.
 
-## Year 4: The Goblet of Objects (being built: batches A-C of 4 done)
+## Year 4: The Goblet of Objects ✅ built
 
 *Requires Year 3. Ends with the core interview toolkit (hashing, stacks, queues, heaps, linked lists) and the everyday tools of service code: classes, type hints, JSON and HTTP.*
 The story is [The Silent Relay](story.md#year-4-the-silent-relay). Every exercise is function-style or class-style. There are 19 units: 15 lessons, 3 revisions and the Trial, with 58 exercises. ★ and 🛠 lessons alternate.
@@ -250,7 +250,7 @@ The story is [The Silent Relay](story.md#year-4-the-silent-relay). Every exercis
 | 14 | y4-l14 | 🛠 Designing a Small Service | responsibilities, a typed data layer, a client, errors and logging working together | 🌱 the data layer · 🔥 the honest scoreboard service over `owl_post` *(combination)* · ⭐ compare two scoreboards and list every mark they disagree on |
 | 🏁 | y4-trial | **Trial: The Triwizard Tournament** | everything | **Stage 1, the Dragon:** replay the event feed with a stack and a queue. **Stage 2, the Lake:** BFS rescue against a step limit. **Stage 3, the Maze:** page through the maze service with your client. **Stage 4:** rank the champions with a heap and report where the Cup leads. |
 
-**After Year 4, the Auror Academy gains** queues and BFS, heaps, linked lists and matrix patterns, with new cases that don't repeat these lessons.
+**The Auror Academy gained** queues and BFS (a combination vault, a knight's path), heaps (smashing stones, the nearest owls), linked lists (merging two chains, cutting the nth from the end) and matrix (cursed rows, a repeating tapestry). None of them repeats these lessons.
 
 ## Year 5: The Order of Algorithms (O.W.L. year)
 
