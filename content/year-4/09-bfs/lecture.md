@@ -96,16 +96,15 @@ grid = ["..#",
         "#.."]
 
 def neighbours(r, c):
+    found = []
     for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
         nr, nc = r + dr, c + dc
         if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and grid[nr][nc] != "#":
-            yield nr, nc
+            found.append((nr, nc))
+    return found
 
-print(list(neighbours(1, 1)))
+print(neighbours(1, 1))
 ```
-
-(`yield` hands back one value at a time - think of it as a quick way to
-produce a sequence here; you'll meet it properly later.)
 
 ## Many starting points at once
 
