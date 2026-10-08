@@ -212,7 +212,7 @@ The story is [The Prisoner of the Loop](story.md#year-3-the-prisoner-of-the-loop
 
 Shortest paths are left for Year 4's breadth-first search, so the Trial asks only whether the exit can be reached and how much of the maze can be reached.
 
-## Year 4: The Goblet of Objects (scripted, not built)
+## Year 4: The Goblet of Objects (being built: batch A of 4 done)
 
 *Requires Year 3. Ends with the core interview toolkit (hashing, stacks, queues, heaps, linked lists) and the everyday tools of service code: classes, type hints, JSON and HTTP.*
 The story is [The Silent Relay](story.md#year-4-the-silent-relay). Every exercise is function-style or class-style. There are 19 units: 15 lessons, 3 revisions and the Trial, with 58 exercises. ★ and 🛠 lessons alternate.

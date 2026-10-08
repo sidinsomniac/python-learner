@@ -441,7 +441,17 @@ def _detect_shadowed_builtin(module):
 
 def _detect_unused_variable(module):
     stored, loaded = {}, set()
+    # Names declared straight in a class body are fields or class attributes
+    # (a dataclass's `score: int`), read later as attributes, not as names.
+    in_class = {
+        id(target)
+        for cls in ast.walk(module) if isinstance(cls, ast.ClassDef)
+        for item in cls.body if isinstance(item, (ast.Assign, ast.AnnAssign))
+        for target in (item.targets if isinstance(item, ast.Assign) else [item.target])
+    }
     for node in ast.walk(module):
+        if id(node) in in_class:
+            continue
         # A loop counter nobody reads (`for i in range(3)`) is normal.
         if isinstance(node, (ast.For, ast.comprehension)):
             loaded.update(n.id for n in ast.walk(node.target) if isinstance(n, ast.Name))
@@ -488,6 +498,17 @@ def student_function(name, inputs=()):
         f"I can't find a spell called `{name}`. Did you define it with `def {name}(...)`, spelled exactly like that?",
     )
     return fn
+
+
+def student_class(name, inputs=()):
+    """Run the learner's code and return the class they defined (Year 4 on)."""
+    result = run_student(inputs)
+    cls = result.ns.get(name)
+    check(
+        isinstance(cls, type),
+        f"I can't find a class called `{name}`. Did you define it with `class {name}:`, spelled exactly like that?",
+    )
+    return cls
 
 
 _last_printed = ""
@@ -583,6 +604,7 @@ TEST_HELPERS = {
     "check": check,
     "run_student": run_student,
     "student_function": student_function,
+    "student_class": student_class,
     "call": call,
     "printed": printed,
     "raised": raised,

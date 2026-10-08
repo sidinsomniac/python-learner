@@ -1,0 +1,56 @@
+tier: review
+type: practice
+title: Marks Per Judge
+task: |
+  The feed's marks arrive as `(judge, champion, score)` tuples. Write
+  `per_judge(marks)`: a dict from each judge to a dict from champion to that
+  champion's **total**, and `suspicious(marks)`: the judges who gave **the
+  same champion more than one mark**, sorted.
+
+  ```python
+  marks = [("J5", "Cedric", 4), ("J1", "Krum", 9), ("J5", "Cedric", 3)]
+  print(per_judge(marks))
+  # -> {'J5': {'Cedric': 7}, 'J1': {'Krum': 9}}
+  print(suspicious(marks))
+  # -> ['J5']
+  ```
+starter: |
+  from collections import Counter
+
+
+  def per_judge(marks):
+      return {}
+
+
+  def suspicious(marks):
+      return []
+tests: |
+  def test_per_judge():
+      fn = student_function("per_judge")
+      marks = [("J5", "Cedric", 4), ("J1", "Krum", 9), ("J5", "Cedric", 3), ("J5", "Fleur", 6)]
+      got = call(fn, marks)
+      check(got == {"J5": {"Cedric": 7, "Fleur": 6}, "J1": {"Krum": 9}}, f"You gave {got!r}. Totals per champion, inside a dict per judge.")
+      check(type(got) is dict and all(type(v) is dict for v in got.values()), "Give back plain dicts (turn any defaultdicts into dicts).")
+      check(call(fn, []) == {}, "No marks, no judges.")
+
+  def test_suspicious():
+      fn = student_function("suspicious")
+      marks = [("J5", "Cedric", 4), ("J1", "Krum", 9), ("J5", "Cedric", 3), ("J2", "Fleur", 6), ("J2", "Fleur", 6), ("J1", "Fleur", 8)]
+      got = call(fn, marks)
+      check(got == ["J2", "J5"], f"You gave {got!r}. Which judges marked one champion twice? Sorted.")
+      check(call(fn, [("J1", "Krum", 9), ("J1", "Fleur", 8)]) == [], "Different champions don't count.")
+hints:
+  nudge: A nested dict - judge, then champion. Count with a tuple key for the second question.
+  question: For "the same champion more than once", what pair of things makes one key?
+  pseudocode: |
+    per_judge: for each mark, add the score into totals[judge][champion], starting from 0
+    suspicious: count each (judge, champion) pair; the judges with any count above 1, de-duplicated and sorted
+  flaw: If per_judge prints defaultdict(...), convert the inner and outer dicts to plain dicts before returning.
+  analogous: |
+    ```python
+    from collections import Counter
+
+    def repeat_visitors(visits):
+        pairs = Counter((guest, room) for guest, room in visits)
+        return sorted({guest for (guest, room), n in pairs.items() if n > 1})
+    ```

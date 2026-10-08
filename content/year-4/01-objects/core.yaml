@@ -1,0 +1,82 @@
+tier: core
+type: repair
+title: The Shared Scoreboard
+twist: debug - every champion's scores leak into everyone else's
+task: |
+  The Ministry's own `Champion` class has a bug. After the first task, every
+  champion appears to have **every** champion's scores:
+
+  ```python
+  cedric = Champion("Cedric", "Hogwarts")
+  krum = Champion("Krum", "Durmstrang")
+  cedric.add_score(8)
+  print(krum.scores)
+  # -> [8]    but Krum never scored 8!
+  ```
+
+  Repair the class so each champion keeps their own scores. Keep every method
+  working: `add_score`, `total` and `best`, which returns the highest score
+  (or `None` with no scores yet).
+starter: |
+  class Champion:
+      scores = []
+
+      def __init__(self, name, school):
+          self.name = name
+          self.school = school
+
+      def add_score(self, points):
+          self.scores.append(points)
+
+      def total(self):
+          return sum(self.scores)
+
+      def best(self):
+          return max(self.scores)
+tests: |
+  def test_independent():
+      Champion = student_class("Champion")
+      cedric = call(Champion, "Cedric", "Hogwarts")
+      krum = call(Champion, "Krum", "Durmstrang")
+      call(cedric.add_score, 8)
+      check(krum.scores == [], f"Krum's scores are {krum.scores!r}. Whose list is Cedric's 8 going into?")
+      call(krum.add_score, 6)
+      check(cedric.scores == [8] and krum.scores == [6], "Each champion should keep only their own scores.")
+
+  def test_methods():
+      Champion = student_class("Champion")
+      fleur = call(Champion, "Fleur", "Beauxbatons")
+      for p in [7, 9, 4]:
+          call(fleur.add_score, p)
+      check(call(fleur.total) == 20, "total() should still add up the scores.")
+      check(call(fleur.best) == 9, "best() should give the highest score.")
+
+  def test_no_scores_yet():
+      Champion = student_class("Champion")
+      harry = call(Champion, "Harry", "Hogwarts")
+      got = call(harry.best)
+      check(got is None, f"best() with no scores gave {got!r}. What does max() do with an empty list - and what should come back instead?")
+
+  def test_fresh_class_list_gone():
+      Champion = student_class("Champion")
+      check(not isinstance(Champion.__dict__.get("scores"), list), "There's still a scores list on the class itself. Does it need to be there at all?")
+hints:
+  nudge: The list in the class body is made once, when the class is defined. Who owns it?
+  question: Where could you create the list so that it's made again for every new champion?
+  pseudocode: |
+    remove the list from the class body
+    in __init__, give self its own new empty list of scores
+    in best: if there are no scores, give back None; otherwise the largest
+  flaw: If Krum's list is right but best() crashes for Harry, max() was given an empty list - check for that case first.
+  analogous: |
+    ```python
+    class Trunk:
+        def __init__(self, owner):
+            self.owner = owner
+            self.items = []
+
+        def heaviest(self):
+            if not self.items:
+                return None
+            return max(self.items)
+    ```

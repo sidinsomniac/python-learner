@@ -68,8 +68,8 @@ npm run dev            # copies Pyodide into public/pyodide, then starts Vite
 | `npm run build` | Typecheck (`tsc -b`) plus a production build into `dist/` |
 | `npm run typecheck` | TypeScript only |
 | `npm test` | Unit tests (Vitest). **150** pass at the moment, including `src/runtime/harness.test.ts`, which runs the real grader in Pyodide. |
-| `npm run validate-content` | Runs every exercise through real Python (Pyodide in Node). **66 lessons, 201 exercises and 24 Auror cases** pass at the moment. `-- auror` checks only the Auror Academy. Add a lesson id prefix to check only part of the content, e.g. `-- y2-l03`. |
-| `npm run e2e` | Browser tests (Playwright). Builds, then serves on port 4173. Set `CHROMIUM_PATH=/path/to/chromium` to use a Chromium you already have (on a Mac with Chrome: `CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). **52** pass at the moment, 14 of them screenshot tests. Service workers are blocked in e2e (`playwright.config.ts`) except in the `offline` test, so `page.route` still sees every request. |
+| `npm run validate-content` | Runs every exercise through real Python (Pyodide in Node). **71 lessons, 216 exercises and 24 Auror cases** pass at the moment. `-- auror` checks only the Auror Academy. Add a lesson id prefix to check only part of the content, e.g. `-- y2-l03`. |
+| `npm run e2e` | Browser tests (Playwright). Builds, then serves on port 4173. Set `CHROMIUM_PATH=/path/to/chromium` to use a Chromium you already have (on a Mac with Chrome: `CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). **53** pass at the moment, 14 of them screenshot tests. Service workers are blocked in e2e (`playwright.config.ts`) except in the `offline` test, so `page.route` still sees every request. |
 | `npm run e2e:update` | Refreshes the screenshot baselines in `e2e/visual.spec.ts-snapshots/` after a **deliberate** visual change. Look at the new PNGs before committing them. Baselines are per platform (`-darwin.png`): on another OS, run this once and commit the new set. The tolerance is tight (100 pixels, colour threshold 0.05), because dark-on-dark changes slip under Playwright's defaults. Backdrops are off through reduced motion; the Python chip and due badge are masked. Shared seeding helpers live in `e2e/helpers.ts`. |
 
 Before every push, run all four: `validate-content`, `test`, `build` and `e2e`.
@@ -235,6 +235,8 @@ Tests run in order and stop at the first failure.
 - A new rule goes into `review-rules.yaml` in the same commit as its lesson, because the validator rejects a rule that starts at an unknown lesson.
 - plus the Year 1 rules (unused variable, shadowed built-in, `str()` inside an f-string, comparing with `== True`, `range(len(...))`, `x = x + ...`, and others).
 
+**Classes (Year 4 on):** `student_class(name)` returns the learner's class (with a "did you write `class Name:`?" question if it's missing). Make objects and call methods through `call()`, e.g. `c = call(Champion, "Fleur", "Beauxbatons")`, then `call(c.add_score, 7)`, so crashes are reported as the learner's.
+
 **Owl Post, the fake HTTP service (Year 4 on).** `import owl_post` gives:
 - `get(url, params=, headers=)` and `post(url, json=, params=, headers=)`, each returning a `Response`. A `Response` has `status_code`, `headers` (lower-cased keys), `.json()`, `.text`, `.ok` and `raise_for_status()`, which raises `OwlPostError`.
 - `sleep(s)`, which moves a fake clock forward instantly, and `now()`.
@@ -271,6 +273,9 @@ Tests run in order and stop at the first failure.
 9. **Counting looks.** To insist on binary search, pass a `list` subclass that counts `__getitem__`, and charges `len(self)` for `__iter__`, `__contains__` and `index` (see `content/year-3/10-binary-search-1/core.yaml`). For a yes/no oracle, count the calls inside a closure and raise after the limit.
 10. **Slow starters in scale tests.** An O(n²) starter is stopped by the validator's step limit (and by the 10-second timeout in the browser), so it fails as it should. Keep the reference solution's run under about 150,000 traced lines.
 11. **A YAML value can't start with a backtick.** `` line: `sorted()` is... `` doesn't parse. Quote the whole value.
+12. **Classes from separate runs are different classes.** `student_class("Room")` and `student_function("parse")` each run the learner's code again, so `Room.R9` from one isn't `is` the member the other made. Take related names from one run: `fn.__globals__["Room"]`, or `run_student().ns`. (A dataclass's generated `__init__` has no useful `__globals__`.)
+13. **Slow C-level work hides from the step limit.** The validator counts *lines*, so a starter doing `x in a_list` inside a loop over 20,000 items can run for minutes before it's stopped. Use a set in the starter's slow version, so each step is quick and the step limit catches it.
+14. **Imports in hints.** `from dataclasses import dataclass` in a hint's example counts as a solution line. Put the imports the solution needs in the **starter** (visible lines are exempt), and leave them out of the examples.
 12. **"Write the checks" exercises.** To grade a student's tests, have them write `check_x(candidate)` returning True/False. The tests then pass it a correct version, which it must accept, and several deliberately broken versions, which it must reject (see `content/year-3/16-solving-problems`). Remember that `return False` is 12 characters, so it can't appear in a hint either.
 
 ## 9. Saves (localStorage)
@@ -353,7 +358,7 @@ location.reload();
    - Each case opens when the lesson it `requires` is done, and has a 15- or 25-minute interview timer (no penalty), a complexity question once solved, and 4 badges.
    - The header link appears after y2-l07, and the Ledger shows solved/total per pattern.
    - **Next:** add patterns as Years 4–7 teach them (linked lists, trees, graphs, DP, heaps). The Year 5 O.W.L.s and the Year 7 Mock Interviews can draw timed mixed sets from here.
-5. **Year 4, The Goblet of Objects: scripted (2026-10-08). The engine support is built (`owl_post`, the scope rows, and Snape's `mutable-class-attribute` and `print-for-logging` in the harness; each rule joins `review-rules.yaml` with its lesson). Content batches A–D are next. The build waits for the owner's review of the script.**
+5. **Year 4, The Goblet of Objects: scripted (2026-10-08). The engine support is built (`owl_post`, the scope rows, and Snape's `mutable-class-attribute` and `print-for-logging` in the harness; each rule joins `review-rules.yaml` with its lesson). Batch A is built (2026-10-08): `year.yaml`, y4-l01, y4-l02, y4-l03a, y4-l03b and y4-r1, with 15 exercises and the new cast. `mutable-class-attribute` is on from y4-l01. The `student_class()` helper is added. Batches B–D are next. The build waits for the owner's review of the script.**
    - The story is "The Silent Relay" in `docs/story.md`: the villain Corvin Sallow, the R9 relay, and the Cup rewired as a Portkey.
    - The exact lesson table is in `docs/curriculum.md`: 19 units and 58 exercises. Its ★ problems avoid the Auror Academy's cases.
    - **Build order once approved:**
@@ -384,6 +389,7 @@ Newest first. Add one line per session or meaningful change: the date, where the
 
 | Date | Where | What changed |
 |---|---|---|
+| 2026-10-08 | Claude Code desktop session | Year 4 batch A (§3, §7, §8 traps 12–14, §11): year 4 theme and prologue, 8 new cast, y4-l01 Objects, y4-l02 Dataclasses/Enums/Hints, y4-l03a/b Hashing, y4-r1 (15 exercises). `student_class()` helper; the unused-variable check ignores class-body fields; the validator reports a broken tests block instead of crashing. Counts: 71 lessons, 216 exercises; 150 unit, 53 e2e (Year 4 unlock and a class graded in the browser). |
 | 2026-10-08 | Claude Code desktop session | Year 4 engine support (§7, §11): the `owl_post` fake HTTP service in the harness (routes from a hidden `.owlpost.json` desk file, pagination, 404/429/500, a fake clock; the `owl_routes`/`owl_requests`/`owl_clock` test helpers); Year 4 `FEATURES` rows (classes y4-l01, dataclasses/enums/type hints y4-l02, owl_post y4-l06, deque y4-l07, heapq y4-l08, raise-from/logging y4-l11); Snape rules `mutable-class-attribute` and `print-for-logging`. Tests: 150 unit. |
 | 2026-10-08 | Claude Code desktop session | Year 4 scripted (§11 item 5): the full scene-by-scene "Silent Relay" story (a real villain, Corvin Sallow, the R9 relay and the Portkey Cup), new cast and arcs in `story.md`. The exact 19-unit lesson table in `curriculum.md` swaps the ★ problems that duplicated Auror cases, and the LeetCode table now points at the Auror cases. No code yet. |
 | 2026-10-07 | Claude Code desktop session | Header revamp (§3, §5): two tiers - a student banner (SVG house pennant, XP potion vial, purse capsule, utility icons) and a grouped nav rail with a candle-glow active tab, gold filigree, responsive stacked tabs and a sideways-scrolling rail on phones. Old `.brand/.student/.xpbar/.stat/.nav` styles removed. e2e: 52 (an active-tab/phone test, header screenshots at 1280 and 390 px; all baselines refreshed). |

@@ -1,0 +1,27 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: shared-class-list
+  type: predict
+  code: |
+    class Owl:
+        letters = []
+
+        def __init__(self, name):
+            self.name = name
+
+    a = Owl("Hedwig")
+    b = Owl("Errol")
+    a.letters.append("hi")
+    print(b.letters)
+  why: A list written in the class body belongs to the class, so every Owl shares it.
+- id: self-explicit
+  type: choice
+  q: What is `self` in a Python method?
+  options: ["A keyword like TypeScript's this, available without declaring it", "The object the method was called on, passed in as the first parameter", "The class the method belongs to"]
+  answer: 1
+  why: Python passes the object explicitly; naming it self is a convention, and you must list it in every method.
+- id: eq-in
+  type: choice
+  q: "A class defines `__eq__` to compare names. What else now uses it?"
+  options: ["Only ==", "== , `in` and list.count()", "Sorting with sorted()"]
+  answer: 1
+  why: Membership tests and counting both compare items with ==, so they use your __eq__.

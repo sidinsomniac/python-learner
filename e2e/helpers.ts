@@ -38,6 +38,7 @@ export function completed(lessons: string[]) {
 
 export const YEAR1 = ["y1-l01", "y1-l02", "y1-l03", "y1-r1", "y1-l04a", "y1-l04b", "y1-l05", "y1-l06", "y1-l07", "y1-l08a", "y1-l08b", "y1-r2", "y1-l09", "y1-l10a", "y1-l10b", "y1-l11", "y1-l12", "y1-l13a", "y1-l13b", "y1-r3", "y1-l14a", "y1-l14b", "y1-l15"];
 export const YEAR2 = ["y2-l01a", "y2-l01b", "y2-l02", "y2-l03a", "y2-l03b", "y2-l03c", "y2-r1", "y2-l04", "y2-l05", "y2-l06a", "y2-l06b", "y2-l07", "y2-r2", "y2-l08", "y2-l09", "y2-l10", "y2-l11", "y2-l12", "y2-r3", "y2-l13", "y2-l14"];
+export const YEAR3 = ["y3-l01a", "y3-l01b", "y3-l02", "y3-l03", "y3-r1", "y3-l04", "y3-l05a", "y3-l05b", "y3-l06", "y3-l07a", "y3-l07b", "y3-r2", "y3-l08", "y3-l09", "y3-l10", "y3-l11", "y3-r3", "y3-l12", "y3-l13"];
 export const YEAR2_TO_L06 = ["y2-l01a", "y2-l01b", "y2-l02", "y2-l03a", "y2-l03b", "y2-l03c", "y2-r1", "y2-l04", "y2-l05", "y2-l06a", "y2-l06b"];
 
 export async function setCode(page: Page, code: string) {

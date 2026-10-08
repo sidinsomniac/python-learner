@@ -1,0 +1,59 @@
+tier: warmup
+type: practice
+title: The Judges' Aliases
+task: |
+  Judges sign their marks with code-names, and two code-names have the
+  **same shape** if you can turn one into the other by swapping letters
+  consistently: every letter always becomes the same letter, and no two
+  letters become the same one.
+
+  Write `same_shape(a, b)`.
+
+  ```python
+  same_shape("egg", "add")      # -> True   (e->a, g->d)
+  same_shape("foo", "bar")      # -> False  (o can't be both a and r)
+  same_shape("badc", "baba")    # -> False  (b and d would both become b)
+  ```
+
+  Code-names of different lengths never have the same shape.
+starter: |
+  def same_shape(a, b):
+      return len(a) == len(b)
+tests: |
+  def test_examples():
+      fn = student_function("same_shape")
+      check(call(fn, "egg", "add") is True, "egg and add have the same shape: e->a, g->d.")
+      check(call(fn, "foo", "bar") is False, "In foo, o would have to become both a and r.")
+      got = call(fn, "badc", "baba")
+      check(got is False, f"same_shape('badc', 'baba') gave {got!r}. b->b and d->b: can two letters turn into the same one?")
+
+  def test_edges():
+      fn = student_function("same_shape")
+      check(call(fn, "", "") is True, "Two empty names have the same shape.")
+      check(call(fn, "ab", "abc") is False, "Different lengths never match.")
+      check(call(fn, "paper", "title") is True, "paper and title: p->t, a->i, e->l, r->e.")
+      check(call(fn, "ab", "aa") is False, "a->a and b->a: two letters can't share one.")
+hints:
+  nudge: Walk both names side by side, remembering which letter each letter became.
+  question: One dict catches "o became a, then r". What catches "b and d both became b"?
+  pseudocode: |
+    if the lengths differ: not the same shape
+    two empty dicts: forwards and backwards
+    for each pair of letters x (from a) and y (from b):
+        if x already maps to something other than y: not the same shape
+        if y already maps back to something other than x: not the same shape
+        remember both directions
+    same shape
+  flaw: If "badc" and "baba" says True, you only checked one direction.
+  analogous: |
+    ```python
+    def first_clash(keys, locks):
+        key_for = {}
+        lock_for = {}
+        for k, l in zip(keys, locks):
+            if key_for.get(k, l) != l or lock_for.get(l, k) != k:
+                return (k, l)
+            key_for[k] = l
+            lock_for[l] = k
+        return None
+    ```

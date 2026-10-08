@@ -1,0 +1,26 @@
+id: y4-r1
+year: 4
+order: 5
+number: R1
+kind: revision
+title: Revision I - Champions and Grudges
+location: The Library
+concepts: [classes, dataclasses, enums, hashing, counting]
+exercises: [r1, r2, r3]
+scene:
+  - who: ron
+    line: "(slumped over a book he isn't reading) Diggory gets a dragon. Krum gets a fan club. I get *revision*."
+  - who: hermione
+    line: "And the house-elves get nothing at all, Ronald, so I'd stop sulking if I were - (she stops, because Fleur has sat down opposite you both)."
+  - who: fleur
+    line: "(spreading out the First Task data) I have checked my marks against the judges' cards. Your Diggory and I are both lower on the board than on paper. Shall we compare our methods, {name}? You check mine, I check yours."
+  - who: ron
+    line: "(going slightly pink, and suddenly very interested in the book)"
+  - who: ashwood
+    line: "A fair trade, Miss Delacour. A second pair of eyes is how good code stays good. Revision first: objects, dataclasses, counting. What do we *know* so far, {name} - and what are we only guessing?"
+clue: "Recap: an unlisted relay **R9**, held by **C. Sallow**; doubled marks for Hogwarts and Beauxbatons, the second always lower; an early feed sold by **C.S.**"
+outro:
+  - who: fleur
+    line: "(handing back your notes with three tidy corrections) Very good. Only three mistakes. Mine had four. (a small smile) We are even."
+  - who: ron
+    line: "(when she's gone) She's *terrifying*. (a pause) In a good way."

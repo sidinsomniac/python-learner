@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-import { completed, seed, setCode, waitForPython, YEAR1, YEAR2, YEAR2_TO_L06, SAVE_KEY } from "./helpers";
+import { completed, seed, setCode, waitForPython, YEAR1, YEAR2, YEAR2_TO_L06, YEAR3, SAVE_KEY } from "./helpers";
 
 test("a new student hears the story, answers a checkpoint, and gets questions (not answers)", async ({ page }) => {
   await page.goto("/");
@@ -676,4 +676,20 @@ test("the header marks the current page, and on a phone its tabs scroll instead 
   const tabs = page.locator(".hdr-tab");
   const tops = await tabs.evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))]);
   expect(tops).toHaveLength(1);
+});
+
+test("Year 4 opens after the Third Year Trial, and grades a class", async ({ page }) => {
+  await seed(page, { exercises: completed([...YEAR1, "y1-trial", ...YEAR2, "y2-trial", ...YEAR3, "y3-trial"]) });
+  await page.goto("/");
+  await expect(page.getByTestId("lesson-y4-l01")).toBeEnabled();
+  await expect(page.getByTestId("lesson-y4-l02")).toBeDisabled();
+  await page.goto("/#/lesson/y4-l01");
+  await page.getByTestId("tab-warmup").click();
+  await waitForPython(page);
+  await setCode(
+    page,
+    "class Champion:\n    def __init__(self, name, school):\n        self.name = name\n        self.school = school\n        self.scores = []\n\n    def add_score(self, points):\n        self.scores.append(points)\n\n    def total(self):\n        return sum(self.scores)\n",
+  );
+  await page.getByTestId("cast").click();
+  await expect(page.getByTestId("reward")).toBeVisible();
 });

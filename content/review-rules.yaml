@@ -18,3 +18,4 @@ bare-except: y3-l01a
 open-without-with: y3-l02
 lambda-assign: y3-l03
 needless-lambda: y3-l03
+mutable-class-attribute: y4-l01

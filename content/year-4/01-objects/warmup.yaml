@@ -1,0 +1,66 @@
+tier: warmup
+type: practice
+title: The Champion's Record
+task: |
+  Write a class `Champion`:
+
+  - `Champion(name, school)` stores `name` and `school`, and starts with an
+    empty list of `scores`.
+  - `add_score(points)` adds a score to the list.
+  - `total()` returns the sum of the scores so far.
+
+  ```python
+  fleur = Champion("Fleur", "Beauxbatons")
+  fleur.add_score(7)
+  fleur.add_score(9)
+  print(fleur.name, fleur.school, fleur.scores, fleur.total())
+  # -> Fleur Beauxbatons [7, 9] 16
+  ```
+starter: |
+  class Champion:
+      def __init__(self, name, school):
+          pass
+tests: |
+  def test_record():
+      Champion = student_class("Champion")
+      fleur = call(Champion, "Fleur", "Beauxbatons")
+      check(getattr(fleur, "name", None) == "Fleur" and getattr(fleur, "school", None) == "Beauxbatons", "Does __init__ store name and school on self?")
+      check(getattr(fleur, "scores", None) == [], "A new champion should start with an empty list called scores.")
+
+  def test_scores():
+      Champion = student_class("Champion")
+      fleur = call(Champion, "Fleur", "Beauxbatons")
+      check(hasattr(fleur, "add_score") and hasattr(fleur, "total"), "Champion needs two methods: add_score and total.")
+      call(fleur.add_score, 7)
+      call(fleur.add_score, 9)
+      check(fleur.scores == [7, 9], f"After two scores, scores is {fleur.scores!r}.")
+      check(call(fleur.total) == 16, f"total() gave {call(fleur.total)!r}. What's 7 + 9?")
+      check(call(call(Champion, "Krum", "Durmstrang").total) == 0, "With no scores yet, the total is 0.")
+
+  def test_each_their_own():
+      Champion = student_class("Champion")
+      a = call(Champion, "Cedric", "Hogwarts")
+      b = call(Champion, "Krum", "Durmstrang")
+      call(a.add_score, 5)
+      check(b.scores == [], "Krum got Cedric's score! Where is the scores list created - once for the class, or once per champion?")
+hints:
+  nudge: Everything a champion remembers lives on `self`. Set up all three things in `__init__`.
+  question: Where should the empty list be made so that each champion gets a list of their own?
+  pseudocode: |
+    in __init__: remember the name, the school, and a brand-new empty list of scores, all on self
+    add_score: put the points on the end of self's list
+    total: give back the sum of self's list
+  flaw: If total() says the method is missing an argument, check every method takes self as its first parameter.
+  analogous: |
+    ```python
+    class Cauldron:
+        def __init__(self, owner):
+            self.owner = owner
+            self.ingredients = []
+
+        def add(self, item):
+            self.ingredients.append(item)
+
+        def count(self):
+            return len(self.ingredients)
+    ```

@@ -1,0 +1,25 @@
+id: y4-l01
+year: 4
+order: 1
+number: 1
+title: Objects for TypeScript Developers
+location: Professor Moody's classroom
+concepts: [class, __init__, self, attributes, methods, instance vs class attributes, __repr__, __eq__, duck typing]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "Professor Moody's magical eye spins once around the room and settles on you. His real eye is busy glaring at the Owl Post sheet pinned to the board."
+  - who: moody
+    line: "(thumping the desk) Rule one. Never trust data you didn't check. Rule two. Never trust data you *did* check, either. CONSTANT VIGILANCE!"
+  - who: moody
+    line: "The Ministry sent a spec for a champion record. Name, school, scores. You'll model it properly - as a **class** - and then you'll see what the feed actually sends."
+  - who: fleur
+    line: "(from the doorway, Beauxbatons-blue scarf, a sheaf of printouts) Pardon. They told me the Hogwarts students are reading the feed? Mine came with a field I do not recognise."
+  - who: ashwood
+    line: "In TypeScript you'd reach for an interface and a class. Python has classes too, {name} - but with fewer guard rails. What do you think stops you writing to an object's 'private' field here?"
+clue: "Printed properly, every champion record in the feed carries a field the Ministry spec never mentions: **`routed_via: \"R9\"`**."
+outro:
+  - who: fleur
+    line: "(tapping the line) R9. My school's records have it too. It is not in the spec. It is not on any map of the Owlery."
+  - who: moody
+    line: "(very quietly, which is worse than shouting) Then it's somewhere someone didn't want drawn. Write it down."

@@ -1,0 +1,29 @@
+year: 4
+title: The Goblet of Objects
+mystery: The Silent Relay
+theme:
+  mood: Goblet blue fire - cold flame and ember gold
+  gold: "#8fd3ff"
+  gold2: "#e2f4ff"
+  bg: "#080c16"
+  bg2: "#0e1526"
+  card: "#121a2e"
+  card2: "#18233d"
+  line: "#2a3b60"
+intro:
+  - who: narrator
+    line: October. A powder-blue carriage the size of a house swoops out of the sky, pulled by winged horses. Then a ship rises, dripping, out of the lake.
+  - who: dumbledore
+    line: (in the Great Hall) For the first time in a century, the Triwizard Tournament returns. Beauxbatons, Durmstrang and Hogwarts. Three champions. Three tasks.
+  - who: narrator
+    line: Beside the High Table, a slim man in grey Ministry robes stands up and smiles at everyone at once. A pair of owls sits quietly on his shoulders.
+  - who: sallow
+    line: Corvin Sallow, Ministry engineer. This year, every score, every task feed and every judge's mark goes out through the new **Owl Post service** - as JSON, the moment it happens. You're welcome to follow along.
+  - who: hermione
+    line: (whispering) Who looks after all those owls? (Nobody answers her.)
+  - who: narrator
+    line: The Goblet of Fire flares blue. One by one, three names flutter out of the flames - Cedric Diggory, Fleur Delacour, Viktor Krum.
+  - who: ron
+    line: (staring at the Owl Post sheet Sallow handed round) Hang on. This already says *Cedric Diggory*. It's stamped forty seconds ago. Before the Goblet even spat him out.
+  - who: ashwood
+    line: Welcome back, {name}. A Tournament that runs on data, and data that arrives before the event it reports. This year we learn to build our own **objects**, read **JSON**, speak **HTTP** - and how to check a system you're told to trust.

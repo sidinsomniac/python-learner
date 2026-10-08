@@ -1,0 +1,61 @@
+tier: outstanding
+type: practice
+title: The Scrambled Seat Labels
+twist: combination - choose a key that every anagram shares, and keep the order things arrived in
+task: |
+  Someone has been re-lettering the judges' seat labels. Labels that are
+  **anagrams** of each other (the same letters, in any order) belong to the
+  same seat. Write `group_labels(labels)`:
+
+  - return a list of groups (each a list of labels);
+  - inside each group, labels stay in the order they appeared;
+  - groups are ordered by where their **first** label appeared.
+
+  ```python
+  group_labels(["tea", "eat", "nab", "ate", "ban", "x"])
+  # -> [['tea', 'eat', 'ate'], ['nab', 'ban'], ['x']]
+  ```
+
+  Letters are compared exactly (capitals differ). There may be 20,000 labels.
+starter: |
+  def group_labels(labels):
+      return [labels]
+tests: |
+  import random
+
+  def test_example():
+      fn = student_function("group_labels")
+      got = call(fn, ["tea", "eat", "nab", "ate", "ban", "x"])
+      check(got == [["tea", "eat", "ate"], ["nab", "ban"], ["x"]], f"You gave {got!r}. What key do tea, eat and ate share?")
+
+  def test_edges():
+      fn = student_function("group_labels")
+      check(call(fn, []) == [], "No labels, no groups.")
+      check(call(fn, ["", ""]) == [["", ""]], "Two empty labels are anagrams of each other.")
+      got = call(fn, ["ab", "ba", "aab", "abb"])
+      check(got == [["ab", "ba"], ["aab"], ["abb"]], f"You gave {got!r}. aab and abb use the same letters but different counts.")
+      check(call(fn, ["Ab", "bA", "ab"]) == [["Ab", "bA"], ["ab"]], "Capitals count as different letters.")
+
+  def test_many_labels():
+      fn = student_function("group_labels")
+      rng = random.Random(9)
+      words = ["".join(rng.choice("abcde") for _ in range(4)) for _ in range(20000)]
+      got = timed(fn, words, limit=1.5, question="Correct, but slow on 20,000 labels. Can each label go straight to its group with one look-up?")
+      check(sum(len(g) for g in got) == 20000 and got[0][0] == words[0], "Every label should land in exactly one group, the first group starting with the first label.")
+      check(all(sorted(g[0]) == sorted(w) for g in got for w in g), "Every label in a group must be an anagram of the others.")
+hints:
+  nudge: If you could turn every label into the same "fingerprint" as its anagrams, grouping would be one dict.
+  question: What fingerprint is identical for "tea" and "ate" but different for "aab" and "abb" - and is it hashable?
+  pseudocode: |
+    groups = a dict from fingerprint to a list of labels (dicts remember the order keys arrived)
+    for each label: add it to the list for its fingerprint (the label's letters, sorted)
+    give back the lists, in the order their fingerprints first appeared
+  flaw: "If you get \"unhashable type: 'list'\", your fingerprint is a list - turn it into a tuple or a string."
+  analogous: |
+    ```python
+    def by_length(spells):
+        shelves = {}
+        for spell in spells:
+            shelves.setdefault(len(spell), []).append(spell)
+        return [shelf for shelf in shelves.values()]
+    ```

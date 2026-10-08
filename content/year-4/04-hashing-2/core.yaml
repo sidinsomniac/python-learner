@@ -1,0 +1,66 @@
+tier: core
+type: practice
+title: Rita's Favourite Words
+twist: spec reading - cleaning, counting, and breaking ties exactly as asked
+task: |
+  Write `top_words(articles, k, boring)`: the `k` most-used words across a
+  list of articles, as `(word, count)` pairs.
+
+  - A word is a piece of text between spaces, **lower-cased**, with any of
+    the characters `.,!?:;"'` stripped from **both ends**. Pieces that end up
+    empty don't count.
+  - Words in the set `boring` (already lower-case) don't count.
+  - Most used first. **Ties go alphabetically.** If there are fewer than `k`
+    different words, return them all.
+
+  ```python
+  articles = ["Tearful champion STUMBLES!", "Champion... tearful? Stumbles: again"]
+  top_words(articles, 2, {"again"})
+  # -> [('champion', 2), ('stumbles', 2)]
+  ```
+starter: |
+  from collections import Counter
+
+
+  def top_words(articles, k, boring):
+      words = []
+      for article in articles:
+          words.extend(article.split())
+      return Counter(words).most_common(k)
+tests: |
+  def test_example():
+      fn = student_function("top_words")
+      articles = ["Tearful champion STUMBLES!", "Champion... tearful? Stumbles: again"]
+      got = call(fn, articles, 2, {"again"})
+      check(got == [("champion", 2), ("stumbles", 2)], f"You gave {got!r}. Three words tie on 2 - which two come first alphabetically?")
+
+  def test_cleaning():
+      fn = student_function("top_words")
+      got = call(fn, ["'Dragon!' dragon? DRAGON.", "-- ..."], 5, set())
+      check(got[0] == ("dragon", 3), f"You gave {got!r}. Are quotes and full stops stripped from both ends, and capitals ignored?")
+      check(("--", 1) in got and all(w for w, _ in got), "'--' isn't in the strip list, so it's a word. '...' strips to nothing, so it isn't.")
+
+  def test_ties_and_limits():
+      fn = student_function("top_words")
+      got = call(fn, ["owl cat bat owl cat"], 10, set())
+      check(got == [("cat", 2), ("owl", 2), ("bat", 1)], f"You gave {got!r}. Biggest count first; ties alphabetical; ask for 10 and you get all 3.")
+      check(call(fn, ["the the owl"], 1, {"the"}) == [("owl", 1)], "Boring words don't count at all.")
+      check(call(fn, [], 3, set()) == [], "No articles, no words.")
+hints:
+  nudge: Clean every word the same way, count with a Counter, then sort the counts yourself.
+  question: What does `most_common` do with ties, and what sort key gives "biggest count first, then A to Z"?
+  pseudocode: |
+    counts = an empty Counter
+    for each article, for each piece between spaces:
+        lower-case it and strip the listed punctuation from both ends
+        if it isn't empty and isn't boring, count it
+    sort the (word, count) pairs by negative count, then word, and keep the first k
+  flaw: If "dragon" counts 1 three times, you stripped only one end, or forgot to lower-case.
+  analogous: |
+    ```python
+    from collections import Counter
+
+    def busiest(rooms, n):
+        seen = Counter(r.strip().lower() for r in rooms)
+        return sorted(seen.items(), key=lambda item: (-item[1], item[0]))[:n]
+    ```

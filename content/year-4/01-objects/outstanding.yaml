@@ -1,0 +1,96 @@
+tier: outstanding
+type: practice
+title: Reading the Feed Properly
+twist: spec reading - printing and comparing must follow the Ministry spec exactly
+task: |
+  The feed sends champions as dictionaries. Write a class `Champion` and a
+  function `from_feed(records)`:
+
+  - `Champion(name, school, scores=None)` keeps its own list of scores
+    (an empty one if none are given). Any other fields go in a dict called
+    `extra`: `Champion("Fleur", "Beauxbatons", [7], routed_via="R9")` has
+    `extra == {"routed_via": "R9"}`.
+  - **Printing** a champion shows exactly
+    `Champion('Fleur', 'Beauxbatons', total=7)`, with any extra fields after it
+    in alphabetical order: `Champion('Fleur', 'Beauxbatons', total=7, routed_via='R9')`.
+  - Two champions are **equal** when name and school match, whatever their
+    scores. Comparing a champion with anything that isn't a champion is
+    simply `False`, never a crash.
+  - `from_feed(records)` turns a list of dicts (each with `name`, `school`,
+    `scores` and possibly other keys) into a list of `Champion` objects.
+
+  ```python
+  feed = [{"name": "Krum", "school": "Durmstrang", "scores": [9, 8], "routed_via": "R9"}]
+  print(from_feed(feed))
+  # -> [Champion('Krum', 'Durmstrang', total=17, routed_via='R9')]
+  ```
+starter: |
+  class Champion:
+      def __init__(self, name, school, scores=None):
+          pass
+
+      def __repr__(self):
+          return "Champion(...)"
+
+
+  def from_feed(records):
+      return []
+tests: |
+  def test_printing():
+      Champion = student_class("Champion")
+      c = call(Champion, "Fleur", "Beauxbatons", [7])
+      check(repr(c) == "Champion('Fleur', 'Beauxbatons', total=7)", f"repr gave {repr(c)!r}. Which magic method decides how an object prints?")
+      d = call(Champion, "Fleur", "Beauxbatons", [7], routed_via="R9", gate=3)
+      want = "Champion('Fleur', 'Beauxbatons', total=7, gate=3, routed_via='R9')"
+      check(repr(d) == want, f"With extra fields, repr gave {repr(d)!r}. Are the extras in alphabetical order, each shown with !r?")
+      check(call(Champion, "Harry", "Hogwarts").scores == [], "With no scores given, a champion starts with an empty list.")
+
+  def test_equality():
+      Champion = student_class("Champion")
+      a = call(Champion, "Krum", "Durmstrang", [9])
+      b = call(Champion, "Krum", "Durmstrang", [1, 2])
+      check(a == b, "Same name and school should be equal, whatever the scores.")
+      check(a != call(Champion, "Krum", "Hogwarts"), "A different school is a different champion.")
+      check((a == "Krum") is False, "Comparing with a string should be False, not a crash. What can __eq__ return for other types?")
+      check(a in [call(Champion, "Fleur", "Beauxbatons"), b], "`in` uses ==. Is Krum found in the list?")
+
+  def test_own_lists():
+      Champion = student_class("Champion")
+      x = call(Champion, "Cedric", "Hogwarts")
+      y = call(Champion, "Krum", "Durmstrang")
+      x.scores.append(5)
+      check(y.scores == [], "Two champions made without scores share a list! Is the default creating a fresh list each time?")
+
+  def test_from_feed():
+      fn = student_function("from_feed")
+      feed = [
+          {"name": "Krum", "school": "Durmstrang", "scores": [9, 8], "routed_via": "R9"},
+          {"name": "Cedric", "school": "Hogwarts", "scores": []},
+      ]
+      got = call(fn, feed)
+      check(isinstance(got, list) and len(got) == 2, f"from_feed should give back a list of 2 champions, not {got!r}.")
+      check(repr(got[0]) == "Champion('Krum', 'Durmstrang', total=17, routed_via='R9')", f"The first champion prints as {got[0]!r}.")
+      check(got[1].extra == {}, "Cedric's record has no extra fields, so extra should be an empty dict.")
+      check("routed_via" in feed[0], "Don't change the feed records you were given.")
+hints:
+  nudge: Three magic touches - `**extra` collects unknown fields, `__repr__` prints, `__eq__` compares.
+  question: How can `__init__` accept named fields it doesn't know about - and how do you make a fresh list when `scores` is None?
+  pseudocode: |
+    __init__(self, name, school, scores=None, plus any extra named fields):
+        remember name and school; a copy of scores, or a new empty list; the extras as a dict
+    __repr__: the base text, then ", key=value!r" for each extra key in sorted order, then ")"
+    __eq__: not a Champion -> NotImplemented; otherwise compare name and school
+    from_feed: for each record, pull out name, school and scores; pass the rest as extras
+  flaw: If comparing with "Krum" crashes, your __eq__ reads other.name before checking that other is a Champion.
+  analogous: |
+    ```python
+    class Parcel:
+        def __init__(self, to, weight=None, **labels):
+            self.to = to
+            self.weight = weight or 0
+            self.labels = labels
+
+        def __repr__(self):
+            tags = "".join(f", {k}={v!r}" for k, v in sorted(self.labels.items()))
+            return f"Parcel({self.to!r}{tags})"
+    ```

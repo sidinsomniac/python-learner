@@ -1,0 +1,113 @@
+tier: core
+type: practice
+title: The Rota, Properly Typed
+twist: refactor - replace a noisy hand-written class with a typed dataclass and an enum
+task: |
+  Hermione's first try at the rota works, but it's noisy and accepts any room
+  name, typos included. Refactor it:
+
+  - `Room`, an `Enum` with members `OWLERY`, `SORTING`, `KITCHENS` and `R9`,
+    whose values are `"owlery"`, `"sorting"`, `"kitchens"` and `"r9"`.
+  - `Shift`, a **dataclass** with fields `elf: str`, `room: Room`,
+    `hours: int = 8` and `key_holder: Optional[str] = None`.
+  - `parse_rota(lines)` turns lines like `"Winky,owlery,6"` into `Shift`s. A
+    line may have a 4th part, the key-holder: `"-,r9,0,C. Sallow"`. Spaces
+    around parts are ignored, blank lines skipped. An unknown room must raise
+    `ValueError`.
+  - `key_holders(shifts, room)`: the sorted, de-duplicated key-holders for a
+    room.
+
+  ```python
+  rota = parse_rota(["Winky, owlery, 6", "", "-,r9,0,C. Sallow"])
+  print(rota[1])
+  # -> Shift(elf='-', room=<Room.R9: 'r9'>, hours=0, key_holder='C. Sallow')
+  ```
+starter: |
+  from dataclasses import dataclass
+  from enum import Enum
+  from typing import Optional
+
+
+  class Shift:
+      def __init__(self, elf, room, hours=8, key_holder=None):
+          self.elf = elf
+          self.room = room
+          self.hours = hours
+          self.key_holder = key_holder
+
+      def __repr__(self):
+          return "Shift(" + self.elf + ", " + self.room + ")"
+
+      def __eq__(self, other):
+          return self.elf == other.elf and self.room == other.room and self.hours == other.hours
+
+
+  def parse_rota(lines):
+      shifts = []
+      for line in lines:
+          parts = line.split(",")
+          shifts.append(Shift(parts[0], parts[1], int(parts[2])))
+      return shifts
+tests: |
+  import dataclasses
+
+  def test_room_enum():
+      Room = student_class("Room")
+      check([m.name for m in Room] == ["OWLERY", "SORTING", "KITCHENS", "R9"], "Room should have exactly OWLERY, SORTING, KITCHENS and R9, in that order.")
+      check(call(Room, "r9") is Room.R9, "Room('r9') should find the R9 member by its value.")
+
+  def test_shift_dataclass():
+      student_class("Shift")
+      ns = run_student().ns
+      Shift, Room = ns["Shift"], ns.get("Room")
+      check(Room is not None, "Shift needs a Room enum to go with it.")
+      check(dataclasses.is_dataclass(Shift), "Shift should now be a dataclass.")
+      names = [f.name for f in dataclasses.fields(Shift)]
+      check(names == ["elf", "room", "hours", "key_holder"], f"Shift's fields are {names}. The spec lists elf, room, hours, key_holder.")
+      hints = Shift.__annotations__
+      check(getattr(hints.get("room"), "__name__", hints.get("room")) == "Room", "The room field should be typed as Room.")
+      s = call(Shift, "Winky", Room.OWLERY)
+      check(s.hours == 8 and s.key_holder is None, "hours defaults to 8 and key_holder to None.")
+
+  def test_parse():
+      fn = student_function("parse_rota")
+      Room = fn.__globals__["Room"]
+      rota = call(fn, ["Winky, owlery, 6", "", "  ", "-,r9,0,C. Sallow", "Dobby,kitchens,12"])
+      check(len(rota) == 3, f"Three real lines should give 3 shifts, not {len(rota)}. Are blank lines skipped?")
+      check(rota[0].elf == "Winky" and rota[0].room is Room.OWLERY and rota[0].hours == 6, f"The first shift came out as {rota[0]!r}. Are the spaces stripped and the room turned into a Room?")
+      check(rota[1].room is Room.R9 and rota[1].key_holder == "C. Sallow", f"The R9 line came out as {rota[1]!r}. Did you read the 4th part?")
+      check(rota[2].key_holder is None, "Without a 4th part, key_holder stays None.")
+
+  def test_bad_room():
+      fn = student_function("parse_rota")
+      kind, _ = raised(fn, ["Winky,owlrey,6"])
+      check(kind == "ValueError", f"An unknown room should raise ValueError, not {kind}. Could the Room enum do the checking for you?")
+
+  def test_key_holders():
+      fn = student_function("key_holders")
+      parse = fn.__globals__["parse_rota"]
+      Room = fn.__globals__["Room"]
+      rota = call(parse, ["-,r9,0,C. Sallow", "Winky,owlery,6,Filch", "-,r9,0,Ludo", "-,r9,1,C. Sallow"])
+      got = call(fn, rota, Room.R9)
+      check(got == ["C. Sallow", "Ludo"], f"key_holders(rota, Room.R9) gave {got!r}. Sorted, with no repeats - and only R9's.")
+      check(call(fn, rota, Room.KITCHENS) == [], "A room with no key-holders gives an empty list.")
+hints:
+  nudge: Three pieces - an Enum for the rooms, a dataclass for the shift, and a parser that strips, splits and looks the room up.
+  question: What does `Room(" owlery")` do with the space, and what does `Room("owlrey")` do with the typo?
+  pseudocode: |
+    Room: four members whose values are the lower-case room names
+    Shift: a dataclass with elf, room typed as Room, hours defaulting to 8, key_holder that may be None
+    parse_rota: for each line that isn't blank - split on commas, strip each part,
+        the room is Room looked up by its value, hours as a whole number, a 4th part (if any) is the key-holder
+    key_holders: the set of key-holders of shifts in that room (ignoring None), sorted
+  flaw: If an unknown room slips through, you're storing the raw string. Turning it into a Room raises ValueError for you.
+  analogous: |
+    ```python
+    from enum import Enum
+
+    class Colour(Enum):
+        RED = "red"
+        BLUE = "blue"
+
+    picked = Colour(" blue ".strip())
+    ```
