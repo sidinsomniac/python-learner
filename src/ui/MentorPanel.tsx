@@ -3,7 +3,7 @@ import { useFx, useGame } from "../engine/store";
 import type { Exercise, HintLadder, Lesson } from "../engine/types";
 import { MENTOR } from "../lore/lore";
 import type { FeedbackItem } from "../mentor/feedback";
-import { askMentor, mentorReady, MentorError, PROVIDER_LABEL, type ChatTurn } from "../mentor/llm";
+import { askMentor, DEEPSEEK_AVAILABLE, mentorReady, MentorError, PROVIDER_LABEL, type ChatTurn } from "../mentor/llm";
 import { contextBlock } from "../mentor/prompt";
 import { renderMarkdown, renderUntrusted } from "./md";
 
@@ -149,7 +149,13 @@ function AskProfessor({
       <h3>🦉 Ask the Professor</h3>
       {!ready ? (
         <p className="muted small">
-          The Professor's owl is out. To chat with her, add a <strong>Claude</strong> or <strong>DeepSeek</strong> API key in{" "}
+          The Professor's owl is out. To chat with her, add a <strong>Claude</strong>
+          {DEEPSEEK_AVAILABLE && (
+            <>
+              {" "}or <strong>DeepSeek</strong>
+            </>
+          )}{" "}
+          API key in{" "}
           <a href="#/settings">Settings</a>. The hint ladder above always works, even without a key.
         </p>
       ) : (

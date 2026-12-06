@@ -28,7 +28,7 @@ async function snap(page: Page, name: string) {
 for (const palette of [1, 2, 3]) {
   test(`the Great Hall in Year ${palette}'s castle colours`, async ({ page }) => {
     await seed(page, { exercises: completed(YEARS_1_2), castleColours: palette, bestLevel: 6 });
-    await page.goto("/#/");
+    await page.goto("./#/");
     await expect(page.locator("html")).toHaveAttribute("data-palette", String(palette));
     await snap(page, `great-hall-y${palette}`);
   });
@@ -36,14 +36,14 @@ for (const palette of [1, 2, 3]) {
 
 test("Diagon Alley", async ({ page }) => {
   await seed(page, { exercises: completed(YEAR1), galleons: 120, bestLevel: 4 });
-  await page.goto("/#/shop");
+  await page.goto("./#/shop");
   await expect(page.locator(".shop-item").first()).toBeVisible();
   await snap(page, "shop");
 });
 
 test("Settings", async ({ page }) => {
   await seed(page, { exercises: completed(YEAR1) });
-  await page.goto("/#/settings");
+  await page.goto("./#/settings");
   await expect(page.getByTestId("colours-1")).toBeVisible();
   await snap(page, "settings");
 });
@@ -51,7 +51,7 @@ test("Settings", async ({ page }) => {
 for (const theme of ["ed-dungeon", "ed-parchment", "ed-pensieve", "ed-ember"]) {
   test(`the quest editor in the ${theme} theme`, async ({ page }) => {
     await seed(page, { owned: { "wand-holly": "start", [theme]: "x" }, equipped: { wand: "wand-holly", editor: theme }, wandFx: false });
-    await page.goto("/#/lesson/y1-l01");
+    await page.goto("./#/lesson/y1-l01");
     await page.getByTestId("tab-warmup").click();
     const editor = page.getByLabel("Quest code editor");
     await expect(editor.locator(".cm-content")).toBeVisible();
@@ -69,7 +69,7 @@ test("a Time-Turner spot-the-bug card", async ({ page }) => {
     exercises: completed(["y2-l07"]),
     cards: { "y2-l07#print-none": later, "y2-l07#print-vs-return": later, "y2-l07#early-return": later },
   });
-  await page.goto("/#/time-turner");
+  await page.goto("./#/time-turner");
   await page.getByTestId("review-start").click();
   await expect(page.getByTestId("bug-lines")).toBeVisible();
   await expect(page.getByTestId("review-card")).toHaveScreenshot("time-turner-bug.png", { animations: "disabled", maxDiffPixels: 100, threshold: 0.05 });
@@ -84,14 +84,14 @@ test("the Marauder's Ledger", async ({ page }) => {
     activity: { "2026-09-28": d(3), "2026-09-30": d(1, 5, 4), "2026-10-01": d(0, 3, 3, 1), "2026-10-03": d(6), "2026-10-04": d(2, 5, 2) },
     duels: { neville: { wins: 3, losses: 0, draws: 1 } },
   });
-  await page.goto("/#/progress");
+  await page.goto("./#/progress");
   await expect(page.getByTestId("heatmap")).toBeVisible();
   await snap(page, "ledger");
 });
 
 test("the Auror Academy", async ({ page }) => {
   await seed(page, { bestLevel: 6, exercises: completed([...YEAR1, "y1-trial", ...YEAR2, "y2-trial"]) });
-  await page.goto("/#/auror");
+  await page.goto("./#/auror");
   await expect(page.getByTestId("pattern-01-hashing")).toBeVisible();
   await snap(page, "auror-academy");
 });
@@ -109,7 +109,7 @@ for (const width of [1280, 390]) {
       owned: { "wand-holly": "x", "fam-owl": "x", "title-prince": "x" },
       equipped: { wand: "wand-holly", familiar: "fam-owl", title: "title-prince" },
     });
-    await page.goto("/#/time-turner");
+    await page.goto("./#/time-turner");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("header")).toHaveScreenshot(`header-${width}.png`, {
       animations: "disabled",

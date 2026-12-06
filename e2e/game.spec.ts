@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { completed, seed, setCode, waitForPython, YEAR1, YEAR2, YEAR2_TO_L06, YEAR3, SAVE_KEY } from "./helpers";
 
 test("a new student hears the story, answers a checkpoint, and gets questions (not answers)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByPlaceholder("Sign your name to accept...").fill("Neville");
   await page.getByRole("button", { name: /Accept my place/ }).click();
   for (let i = 0; i < 4; i++) await page.locator(".btn.answer").first().click();
@@ -66,7 +66,7 @@ test("a new student hears the story, answers a checkpoint, and gets questions (n
 
 test("finishing a lesson's required exercises reveals the clue and opens the next lesson", async ({ page }) => {
   await seed(page, { exercises: { "y1-l01.warmup": { completedAt: "x", attempts: 1, hintsUsed: 0, xpEarned: 1, grade: "E" } } });
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await waitForPython(page);
   await page.getByTestId("tab-core").click();
   await setCode(page, `print('Hagrid said "Yer a wizard!"')\nprint()\nprint("Then he sat on the cake.")`);
@@ -75,15 +75,15 @@ test("finishing a lesson's required exercises reveals the clue and opens the nex
   await expect(reward).toContainText("Clue discovered");
   await expect(reward).toContainText("page 1 of the Spell Ledger");
   await reward.getByRole("button", { name: /Next: ⭐/ }).click();
-  await page.goto("/#/");
+  await page.goto("./#/");
   await expect(page.getByTestId("lesson-y1-l02")).toBeEnabled();
-  await page.goto("/#/casefile");
+  await page.goto("./#/casefile");
   await expect(page.getByText("Clues found: 1 of")).toBeVisible();
 });
 
 test("Snape reviews a passing spell, and fixing his remark earns an O", async ({ page }) => {
   await seed(page, { exercises: completed(["y1-l01", "y1-l02", "y1-l03", "y1-r1", "y1-l04a", "y1-l04b", "y1-l05"]) });
-  await page.goto("/#/lesson/y1-l06");
+  await page.goto("./#/lesson/y1-l06");
   await waitForPython(page);
   await page.getByTestId("tab-warmup").click();
   const solution = 'price = float(input("Price? "))\nqty = int(input("How many? "))\nprint(f"Total: {price * qty:.2f} Galleons")';
@@ -101,7 +101,7 @@ test("Snape reviews a passing spell, and fixing his remark earns an O", async ({
 
 test("the Pensieve replays a spell line by line", async ({ page }) => {
   await seed(page);
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await page.getByTestId("tab-warmup").click();
   await waitForPython(page);
   await setCode(page, 'x = 1\nx = x + 2\nprint(x)');
@@ -118,7 +118,7 @@ test("the Pensieve replays a spell line by line", async ({ page }) => {
 
 test("an infinite loop is stopped instead of freezing the castle", async ({ page }) => {
   await seed(page);
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await page.getByTestId("tab-warmup").click();
   await waitForPython(page);
   await setCode(page, "while True:\n    pass\n");
@@ -131,7 +131,7 @@ test("an infinite loop is stopped instead of freezing the castle", async ({ page
 
 test("printing Lumos brightens the castle", async ({ page }) => {
   await seed(page);
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await page.getByTestId("tab-warmup").click();
   await waitForPython(page);
   await setCode(page, 'print("Lumos")');
@@ -141,7 +141,7 @@ test("printing Lumos brightens the castle", async ({ page }) => {
 
 test("divination and scramble exercises work", async ({ page }) => {
   await seed(page, { exercises: completed(["y1-l01", "y1-l02", "y1-l03", "y1-r1"]) });
-  await page.goto("/#/lesson/y1-l04a");
+  await page.goto("./#/lesson/y1-l04a");
   await waitForPython(page);
   await page.getByTestId("tab-warmup").click();
   await page.getByTestId("prophecy").fill("10\n21\n3.5\n3\n0\n23");
@@ -151,7 +151,7 @@ test("divination and scramble exercises work", async ({ page }) => {
   await page.getByTestId("reveal").click();
   await expect(page.getByTestId("reward")).toContainText("Spell mastered");
 
-  await page.goto("/#/lesson/y1-l03");
+  await page.goto("./#/lesson/y1-l03");
   await page.getByTestId("tab-warmup").click();
   // Start: [*2, print, =10, +5] -> target: [=10, +5, *2, print]
   await page.getByLabel("Move line 3 up").click();
@@ -174,14 +174,14 @@ test("a save from the first slice is carried over to the new lessons", async ({ 
     },
     1,
   );
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await expect(page.getByTestId("tab-warmup")).toContainText("E");
   await expect(page.getByRole("progressbar", { name: "Experience" })).toHaveAttribute("title", /180 XP in all/);
 });
 
 test("Peeves' Bargain skips a lesson for Galleons and XP", async ({ page }) => {
   await seed(page, { galleons: 200, xp: 150, bestLevel: 2 });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByTestId("skip-y1-l01").click();
   const dialog = page.getByTestId("skip-dialog");
   await expect(dialog).toContainText("75 Galleons");
@@ -189,21 +189,21 @@ test("Peeves' Bargain skips a lesson for Galleons and XP", async ({ page }) => {
   await dialog.getByTestId("skip-confirm").click();
   await expect(page).toHaveURL(/lesson\/y1-l02/);
   await expect(page.getByTestId("galleons")).toContainText("125");
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByTestId("lesson-y1-l01")).toContainText("skipped");
   await expect(page.getByTestId("lesson-y1-l02")).toBeEnabled();
 });
 
 test("the Trial can never be skipped", async ({ page }) => {
   await seed(page, { galleons: 999, exercises: completed(YEAR1) });
-  await page.goto("/#/lesson/y1-trial");
+  await page.goto("./#/lesson/y1-trial");
   await expect(page.getByRole("heading", { name: "Trial Sorting Hat Reforged", exact: true })).toBeVisible();
   await expect(page.getByTestId("skip-lesson")).toHaveCount(0);
 });
 
 test("Diagon Alley sells a familiar that appears in the header", async ({ page }) => {
   await seed(page, { galleons: 100 });
-  await page.goto("/#/shop");
+  await page.goto("./#/shop");
   await expect(page.getByTestId("purse")).toContainText("100");
   await expect(page.getByTestId("perk-fam-toad")).toContainText("Does:");
   await page.getByTestId("buy-fam-toad").click();
@@ -213,7 +213,7 @@ test("Diagon Alley sells a familiar that appears in the header", async ({ page }
 
 test("the Time-Turner reviews cards from finished lessons", async ({ page }) => {
   await seed(page, { bestLevel: 2, exercises: completed(["y1-l01"]) });
-  await page.goto("/#/time-turner");
+  await page.goto("./#/time-turner");
   await waitForPython(page);
   await page.getByTestId("review-start").click();
   for (let i = 0; i < 3; i++) {
@@ -231,7 +231,7 @@ test("the Time-Turner reviews cards from finished lessons", async ({ page }) => 
 
 test("a duel in the Dueling Club runs to a result", async ({ page }) => {
   await seed(page, { bestLevel: 3, exercises: completed(["y1-l01", "y1-l02", "y1-l03"]) });
-  await page.goto("/#/dueling-club");
+  await page.goto("./#/dueling-club");
   await page.getByTestId("duel-neville").click();
   for (let i = 0; i < 5; i++) {
     await page.getByTestId("duel-round").locator(".btn.answer").first().click();
@@ -242,11 +242,11 @@ test("a duel in the Dueling Club runs to a result", async ({ page }) => {
 
 test("the living background changes weather between screens, and can be turned off", async ({ page }) => {
   await seed(page, { exercises: completed(["y1-l01"]) });
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   const first = await page.getByTestId("ambience").getAttribute("data-preset");
-  await page.goto("/#/lesson/y1-l02");
+  await page.goto("./#/lesson/y1-l02");
   await expect(page.getByTestId("ambience")).not.toHaveAttribute("data-preset", first!);
-  await page.goto("/#/settings");
+  await page.goto("./#/settings");
   await page.getByTestId("ambience-toggle").uncheck();
   await expect(page.getByTestId("ambience")).toHaveCount(0);
 });
@@ -255,7 +255,7 @@ test("reduced motion turns the living background off", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await seed(page);
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { name: "The Great Hall" })).toBeVisible();
   await expect(page.getByTestId("ambience")).toHaveCount(0);
   await context.close();
@@ -263,22 +263,22 @@ test("reduced motion turns the living background off", async ({ browser }) => {
 
 test("each year has its own colours, and Year 2 opens after the Trial", async ({ page }) => {
   await seed(page, { exercises: completed([...YEAR1, "y1-trial"]) });
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await expect(page.locator("html")).toHaveAttribute("data-year", "1");
   const year1Bg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-  await page.goto("/#/lesson/y2-l01a");
+  await page.goto("./#/lesson/y2-l01a");
   await expect(page.locator("html")).toHaveAttribute("data-year", "2");
   await expect(page.getByRole("heading", { name: /List Power/ }).first()).toBeVisible();
   const year2Bg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
   expect(year2Bg).not.toBe(year1Bg);
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByTestId("lesson-y2-l01a")).toBeEnabled();
   await expect(page.getByTestId("lesson-y2-l01b")).toBeDisabled();
 });
 
 test("Year 2 grades functions by calling them, and asks about print versus return", async ({ page }) => {
   await seed(page, { exercises: completed([...YEAR1, "y1-trial", ...YEAR2_TO_L06]) });
-  await page.goto("/#/lesson/y2-l07");
+  await page.goto("./#/lesson/y2-l07");
   await waitForPython(page);
   await page.getByTestId("tab-warmup").click();
   const best = [
@@ -303,14 +303,14 @@ test("a lesson's story pops up even when the lesson reopens on an exercise", asy
     const warmup = { completedAt: "x", attempts: 1, hintsUsed: 0, xpEarned: 1, grade: "E" };
     localStorage.setItem(key, JSON.stringify({ state: { name: "Tester", house: "ravenclaw", exercises: { "y1-l01.warmup": warmup } }, version: 3 }));
   }, SAVE_KEY);
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await expect(page.getByTestId("tab-core")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("cutscene")).toContainText("Every witch and wizard begins");
 });
 
 test("Year 3 opens after the Second Year Trial", async ({ page }) => {
   await seed(page, { exercises: completed([...YEAR1, "y1-trial", ...YEAR2, "y2-trial"]) });
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByTestId("lesson-y3-l01a")).toBeEnabled();
   await expect(page.getByTestId("lesson-y3-l01b")).toBeDisabled();
   await expect(page.getByTestId("lesson-y3-trial")).toBeDisabled();
@@ -318,7 +318,7 @@ test("Year 3 opens after the Second Year Trial", async ({ page }) => {
 
 test("Year 3 lays files on the desk, and the Pensieve shows a spell calling itself", async ({ page }) => {
   await seed(page, { exercises: completed([...YEAR1, "y1-trial", ...YEAR2, "y2-trial", "y3-l01a", "y3-l01b"]) });
-  await page.goto("/#/lesson/y3-l02");
+  await page.goto("./#/lesson/y3-l02");
   await expect(page.locator("html")).toHaveAttribute("data-year", "3");
   await waitForPython(page);
   await page.getByTestId("tab-warmup").click();
@@ -351,7 +351,7 @@ const hasTracks = readdirSync("music").some((f) => /\.(mp3|m4a|ogg|opus|wav|aac|
 
 test("the music settings match what's in music/: a switch and volume with tracks, an explanation without", async ({ page }) => {
   await seed(page);
-  await page.goto("/#/settings");
+  await page.goto("./#/settings");
   if (hasTracks) {
     await expect(page.getByTestId("music-setting")).toBeVisible();
     await expect(page.getByTestId("music-toggle")).toHaveCount(1);
@@ -363,7 +363,7 @@ test("the music settings match what's in music/: a switch and volume with tracks
 
 test("arrows move between unlocked lessons, and stop at a locked one", async ({ page }) => {
   await seed(page, { exercises: completed(["y1-l01"]) });
-  await page.goto("/#/lesson/y1-l02");
+  await page.goto("./#/lesson/y1-l02");
   await expect(page.getByTestId("lesson-next")).toBeDisabled();
   await page.getByTestId("lesson-prev").click();
   await expect(page).toHaveURL(/lesson\/y1-l01/);
@@ -374,21 +374,21 @@ test("arrows move between unlocked lessons, and stop at a locked one", async ({ 
 
 test("a save pasted in Settings brings the progress back", async ({ page }) => {
   await seed(page);
-  await page.goto("/#/settings");
+  await page.goto("./#/settings");
   const lost = { state: { name: "Siddhartha", house: "ravenclaw", xp: 1959, bestLevel: 6, galleons: 370, exercises: completed(["y1-l01", "y1-l02"]) } };
   await page.getByTestId("paste-save").fill(JSON.stringify(lost));
   await page.getByTestId("paste-save-restore").click();
   await expect(page.getByTestId("restore-msg")).toContainText("1959 XP, 370 Galleons");
   await expect(page.getByTestId("galleons")).toContainText("370");
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByTestId("lesson-y1-l03")).toBeEnabled();
-  await page.goto("/#/settings");
+  await page.goto("./#/settings");
   await expect(page.getByTestId("backups")).toBeVisible();
 });
 
 test("the equipped wand casts its effect while you type, and Settings can switch it off", async ({ page }) => {
   await seed(page, { owned: { "wand-holly": "start", "wand-yew": "x" }, equipped: { wand: "wand-yew" } });
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await page.getByTestId("tab-warmup").click();
   const editor = page.getByLabel("Quest code editor").locator(".cm-content");
   await editor.click();
@@ -403,9 +403,9 @@ test("the equipped wand casts its effect while you type, and Settings can switch
   });
   expect(painted).toBe(true);
 
-  await page.goto("/#/settings");
+  await page.goto("./#/settings");
   await page.getByTestId("wandfx-toggle").uncheck();
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await page.getByTestId("tab-warmup").click();
   await expect(page.getByLabel("Quest code editor")).toBeVisible();
   await expect(page.getByTestId("wand-overlay")).toHaveCount(0);
@@ -413,7 +413,7 @@ test("the equipped wand casts its effect while you type, and Settings can switch
 
 test("Ollivanders shows what each wand casts, and lets you try one before buying", async ({ page }) => {
   await seed(page);
-  await page.goto("/#/shop");
+  await page.goto("./#/shop");
   await expect(page.getByTestId("casts-wand-elder")).toContainText("Patronus sparkles");
   await page.getByTestId("casts-wand-vine").hover();
   await expect(page.getByTestId("trying")).toHaveText("Vine & dragon heartstring");
@@ -422,18 +422,18 @@ test("Ollivanders shows what each wand casts, and lets you try one before buying
 
 test("Flourish & Blotts previews a theme on a sample page, and an equipped theme colours the quest editor", async ({ page }) => {
   await seed(page, { owned: { "wand-holly": "start", "ed-lake": "x" }, equipped: { wand: "wand-holly", editor: "ed-lake" } });
-  await page.goto("/#/shop");
+  await page.goto("./#/shop");
   await page.locator(".shop-item strong", { hasText: "The Pensieve" }).click();
   await expect(page.getByTestId("trying-theme")).toHaveText("The Pensieve");
   await expect(page.getByLabel("Flourish & Blotts sample page")).toHaveAttribute("data-editor-theme", "pensieve");
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await page.getByTestId("tab-warmup").click();
   await expect(page.getByLabel("Quest code editor")).toHaveAttribute("data-editor-theme", "lake");
 });
 
 test("the half-Kneazle sits on the line where a run failed", async ({ page }) => {
   await seed(page, { owned: { "wand-holly": "start", "fam-cat": "x" }, equipped: { wand: "wand-holly", familiar: "fam-cat" } });
-  await page.goto("/#/lesson/y1-l01");
+  await page.goto("./#/lesson/y1-l01");
   await waitForPython(page);
   await page.getByTestId("tab-warmup").click();
   await setCode(page, 'print("fine")\nprint(undefined_name)');
@@ -444,7 +444,7 @@ test("the half-Kneazle sits on the line where a run failed", async ({ page }) =>
 
 test("the Snitch banner sends the Snitch across the header, and banner cards say what they add", async ({ page }) => {
   await seed(page, { owned: { "wand-holly": "start", "banner-snitch": "x" }, equipped: { wand: "wand-holly", banner: "banner-snitch" } });
-  await page.goto("/#/shop");
+  await page.goto("./#/shop");
   await expect(page.getByTestId("header-snitch")).toHaveCount(1);
   await expect(page.getByTestId("perk-banner-snitch")).toContainText("Quidditch Pitch");
 });
@@ -456,7 +456,7 @@ test("a long story pop-up scrolls inside the screen, keeping Next reachable", as
     ([key, s]) => localStorage.setItem(key, JSON.stringify({ state: { name: "Tester", house: "ravenclaw", ...s }, version: 3 })),
     [SAVE_KEY, { exercises: completed([...YEAR1, "y1-trial"]) }] as const,
   );
-  await page.goto("/#/");
+  await page.goto("./#/");
   const next = page.getByTestId("scene-next");
   await expect(page.getByTestId("cutscene")).toBeVisible();
   // Reveal every line of the Year 2 opening (9 lines); the pop-up must stay on screen throughout.
@@ -471,7 +471,7 @@ test("a long story pop-up scrolls inside the screen, keeping Next reachable", as
 
 test("Settings lets you keep a favourite year's castle colours", async ({ page }) => {
   await seed(page, { exercises: completed([...YEAR1, "y1-trial"]) });
-  await page.goto("/#/settings");
+  await page.goto("./#/settings");
   await expect(page.getByTestId("colours-3")).toBeDisabled();
   const bg = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--bg").trim());
   const year2 = await bg();
@@ -491,7 +491,7 @@ test("the Time-Turner asks you to spot the bug in a spell", async ({ page }) => 
     exercises: completed(["y2-l07"]),
     cards: { "y2-l07#print-none": later, "y2-l07#print-vs-return": later, "y2-l07#early-return": later },
   });
-  await page.goto("/#/time-turner");
+  await page.goto("./#/time-turner");
   await page.getByTestId("review-start").click();
   const lines = page.getByTestId("bug-lines");
   await expect(lines).toContainText("print(total)");
@@ -536,7 +536,7 @@ test("with consent, the Time-Turner mixes in fresh cards from the Professor, and
     exercises: completed(["y1-l12", "y1-l13a"]),
     mentor: { provider: "anthropic", anthropicKey: "sk-ant-test", anthropicModel: "claude-test", deepseekKey: "", deepseekModel: "deepseek-chat", aiCards: true },
   });
-  await page.goto("/#/time-turner");
+  await page.goto("./#/time-turner");
   await expect(page.getByTestId("fresh-ready")).toContainText("2 fresh", { timeout: 60_000 });
   expect(calls.length).toBe(1); // no choice cards, so no blind check
   await page.getByTestId("review-start").click();
@@ -569,7 +569,7 @@ test("without consent, the Time-Turner never calls the AI", async ({ page }) => 
     exercises: completed(["y1-l12"]),
     mentor: { provider: "anthropic", anthropicKey: "sk-ant-test", anthropicModel: "claude-test", deepseekKey: "", deepseekModel: "deepseek-chat", aiCards: false },
   });
-  await page.goto("/#/time-turner");
+  await page.goto("./#/time-turner");
   await page.getByTestId("review-start").click();
   await expect(page.getByTestId("review-card")).toBeVisible();
   expect(calls).toEqual([]);
@@ -581,7 +581,7 @@ test.describe("offline", () => {
 
   test("once visited, the castle and Python work with no network", async ({ page, context }) => {
     await seed(page);
-    await page.goto("/#/lesson/y1-l01");
+    await page.goto("./#/lesson/y1-l01");
     await page.getByTestId("tab-warmup").click();
     await waitForPython(page);
     // Let the service worker take control, then load the lesson once more so its code is cached too.
@@ -614,7 +614,7 @@ test("the Ledger shows practice days, streaks, weak spots and the duelling recor
     },
     duels: { draco: { wins: 2, losses: 1, draws: 0 } },
   });
-  await page.goto("/#/");
+  await page.goto("./#/");
   await page.getByTestId("nav-progress").click();
   await expect(page.getByTestId("ledger-streak")).toHaveText("3");
   await expect(page.getByTestId("ledger-days")).toHaveText("3");
@@ -628,14 +628,14 @@ test("an old save without a practice log gets one rebuilt from its finished exer
   await page.clock.setFixedTime(new Date("2026-10-04T12:00:00"));
   const rec = { completedAt: "2026-09-15T10:00:00.000Z", attempts: 1, hintsUsed: 0, xpEarned: 1, grade: "E" };
   await seed(page, { exercises: { "y1-l01.warmup": rec, "y1-l01.core": rec } });
-  await page.goto("/#/progress");
+  await page.goto("./#/progress");
   await expect(page.getByTestId("ledger-days")).toHaveText("1");
   await expect(page.getByTestId("heatmap").locator('rect[data-count="2"]')).toHaveCount(1);
 });
 
 test("the Auror Academy opens cases by lesson, and closing one asks about complexity", async ({ page }) => {
   await seed(page, { bestLevel: 6, exercises: completed(["y2-l07"]) });
-  await page.goto("/#/");
+  await page.goto("./#/");
   await page.getByTestId("nav-auror").click();
   await expect(page.getByTestId("pattern-count-01-hashing")).toHaveText("0 / 3");
   // Counter isn't taught until Modules, so that case is still sealed.
@@ -656,15 +656,15 @@ test("the Auror Academy opens cases by lesson, and closing one asks about comple
   await closed.getByTestId("complexity").getByRole("button", { name: "O(n)", exact: true }).click();
   await expect(page.getByTestId("complexity-why")).toContainText("Exactly");
 
-  await page.goto("/#/auror");
+  await page.goto("./#/auror");
   await expect(page.getByTestId("pattern-count-01-hashing")).toHaveText("1 / 3");
-  await page.goto("/#/progress");
+  await page.goto("./#/progress");
   await expect(page.getByTestId("ledger-auror")).toContainText("1/3");
 });
 
 test("the header marks the current page, and on a phone its tabs scroll instead of wrapping", async ({ page }) => {
   await seed(page, { bestLevel: 9, marauderMap: true, exercises: completed([...YEAR1, "y1-trial", ...YEAR2_TO_L06, "y2-l07"]) });
-  await page.goto("/#/time-turner");
+  await page.goto("./#/time-turner");
   await expect(page.getByTestId("nav-time-turner")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("nav-hall")).not.toHaveAttribute("aria-current", "page");
   await page.getByTestId("nav-auror").click();
@@ -680,10 +680,10 @@ test("the header marks the current page, and on a phone its tabs scroll instead 
 
 test("Year 4 opens after the Third Year Trial, and grades a class", async ({ page }) => {
   await seed(page, { exercises: completed([...YEAR1, "y1-trial", ...YEAR2, "y2-trial", ...YEAR3, "y3-trial"]) });
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByTestId("lesson-y4-l01")).toBeEnabled();
   await expect(page.getByTestId("lesson-y4-l02")).toBeDisabled();
-  await page.goto("/#/lesson/y4-l01");
+  await page.goto("./#/lesson/y4-l01");
   await page.getByTestId("tab-warmup").click();
   await waitForPython(page);
   await setCode(
@@ -697,7 +697,7 @@ test("Year 4 opens after the Third Year Trial, and grades a class", async ({ pag
 test("an Owl Post exercise talks to the fake service in the browser", async ({ page }) => {
   const before = ["y4-l01", "y4-l02", "y4-l03a", "y4-l03b", "y4-r1", "y4-l04", "y4-l05"];
   await seed(page, { bestLevel: 12, exercises: completed([...YEAR1, "y1-trial", ...YEAR2, "y2-trial", ...YEAR3, "y3-trial", ...before]) });
-  await page.goto("/#/lesson/y4-l06");
+  await page.goto("./#/lesson/y4-l06");
   await page.getByTestId("tab-warmup").click();
   await waitForPython(page);
   // The service's routes file is machinery: it isn't shown on the desk.
@@ -720,7 +720,7 @@ test("a prediction with different spacing or quotes still counts, and shows Pyth
     exercises: completed(["y4-l03b"]),
     cards: { "y4-l03b#tie-key": later, "y4-l03b#set-in-speed": later },
   });
-  await page.goto("/#/time-turner");
+  await page.goto("./#/time-turner");
   await page.getByTestId("review-start").click();
   await waitForPython(page);
   await page.getByLabel("Your prediction").fill('3 0\n[("a",3)]');

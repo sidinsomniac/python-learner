@@ -4,7 +4,7 @@ import { exportSave, readBackups, unwrapSave, useGame } from "../engine/store";
 import { currentYear, levelFromXp } from "../engine/progress";
 import { YEARS } from "../engine/content";
 import { HOUSES } from "../lore/lore";
-import { askMentor, MentorError, PROVIDER_LABEL, type Provider } from "../mentor/llm";
+import { askMentor, DEEPSEEK_AVAILABLE, MentorError, PROVIDER_LABEL, PROVIDERS } from "../mentor/llm";
 
 export function Settings() {
   const game = useGame();
@@ -121,7 +121,7 @@ export function Settings() {
         </p>
         <fieldset className="providers">
           <legend className="sr-only">Provider</legend>
-          {(Object.keys(PROVIDER_LABEL) as Provider[]).map((p) => (
+          {PROVIDERS.map((p) => (
             <label key={p} className="row">
               <input type="radio" name="provider" checked={mentor.provider === p} onChange={() => setMentor({ provider: p })} />
               {PROVIDER_LABEL[p]}
@@ -149,7 +149,7 @@ export function Settings() {
           </>
         )}
 
-        {mentor.provider === "deepseek" && (
+        {mentor.provider === "deepseek" && DEEPSEEK_AVAILABLE && (
           <>
             <label>
               DeepSeek API key

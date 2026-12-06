@@ -6,7 +6,8 @@ import pyodidePackage from "./node_modules/pyodide/package.json" with { type: "j
 const pyodideVersion = pyodidePackage.version;
 
 // DeepSeek's API is reached through this local proxy while the game runs via
-// `npm run dev` / `npm run preview`, which avoids browser CORS restrictions.
+// `npm run dev`, which avoids browser CORS restrictions. Production builds
+// (GitHub Pages, `npm run preview`) hide DeepSeek, since Pages has no proxy.
 const llmProxy = {
   "/llm/deepseek": {
     target: "https://api.deepseek.com",
@@ -16,6 +17,8 @@ const llmProxy = {
 };
 
 export default defineConfig({
+  // GitHub Pages serves the game from https://sidinsomniac.github.io/python-learner/.
+  base: "/python-learner/",
   plugins: [react()],
   define: { __PYODIDE_VERSION__: JSON.stringify(pyodideVersion) },
   worker: { format: "es" },
@@ -38,7 +41,6 @@ export default defineConfig({
     },
   },
   server: { proxy: llmProxy },
-  preview: { proxy: llmProxy },
   test: {
     include: ["src/**/*.test.ts"],
   },
