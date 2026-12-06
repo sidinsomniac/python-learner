@@ -1,0 +1,57 @@
+title: The Repeating Tapestry
+leetcodeLike: Toeplitz Matrix
+requires: y4-l12
+order: 2
+complexity:
+  options: ["O(rows × columns)", "O(rows + columns)", "O((rows × columns)²)"]
+  answer: 0
+  why: Each square is compared once, with the square diagonally up-left of it.
+task: |
+  A Beauxbatons tapestry is woven so that every **diagonal** running from
+  top-left to bottom-right holds the same value all the way along. Write
+  `is_woven(grid)`: `True` if every such diagonal is constant.
+
+  ```python
+  is_woven([[1, 2, 3, 4],
+            [5, 1, 2, 3],
+            [9, 5, 1, 2]])     # -> True
+  is_woven([[1, 2],
+            [2, 2]])           # -> False
+  ```
+starter: |
+  def is_woven(grid):
+      return grid[0][0] == grid[-1][-1]
+tests: |
+  def test_examples():
+      fn = student_function("is_woven")
+      check(call(fn, [[1, 2, 3, 4], [5, 1, 2, 3], [9, 5, 1, 2]]) is True, "Every diagonal of this tapestry is constant.")
+      check(call(fn, [[1, 2], [2, 2]]) is False, "The main diagonal is 1, 2 - not constant.")
+
+  def test_edges():
+      fn = student_function("is_woven")
+      check(call(fn, [[7]]) is True, "A single square is trivially woven.")
+      check(call(fn, [[1, 2, 3]]) is True, "A single row: every diagonal has one square.")
+      check(call(fn, [[1], [2], [3]]) is True, "A single column too.")
+      check(call(fn, [[1, 2, 3], [4, 1, 2], [5, 4, 9]]) is False, "The last square breaks the main diagonal.")
+
+  def test_big():
+      fn = student_function("is_woven")
+      grid = [[(c - r) % 7 for c in range(150)] for r in range(150)]
+      check(call(fn, grid) is True, "A 150 x 150 woven tapestry.")
+      grid[149][0] = 99
+      check(call(fn, grid) is True, "The bottom-left corner is a diagonal of one square - changing it doesn't break anything.")
+      grid[149][1] = 99
+      check(call(fn, grid) is False, "But changing (149, 1) breaks its diagonal.")
+hints:
+  nudge: You don't need to walk the diagonals one by one. Every square only has to match one other square.
+  question: Which neighbouring square sits on the same diagonal, one step back?
+  pseudocode: |
+    for every square not in the first row or first column:
+        if it differs from the square up and to the left of it: not woven
+    woven
+  flaw: If a single row says False, check your loops don't look at row -1 (which in Python is the last row).
+  analogous: |
+    ```python
+    def columns_constant(grid):
+        return all(grid[r][c] == grid[r - 1][c] for r in range(1, len(grid)) for c in range(len(grid[0])))
+    ```

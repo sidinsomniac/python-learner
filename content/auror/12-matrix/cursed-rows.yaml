@@ -1,0 +1,66 @@
+title: The Cursed Rows
+leetcodeLike: Set Matrix Zeroes
+requires: y4-l12
+order: 1
+complexity:
+  q: How much extra memory does marking the cursed rows and columns need?
+  options: ["O(rows × columns)", "O(rows + columns)", "O(1) is impossible"]
+  answer: 1
+  why: Two sets (or flag lists) - one for rows and one for columns - are enough. (There's even an O(1) trick that stores the marks in the first row and column.)
+task: |
+  In the Ministry's tapestry of marks, any square holding `0` is **cursed**:
+  its whole row and its whole column must become `0`. Write
+  `spread_curse(grid)`: change the grid **in place** (return nothing).
+  Only the zeros that were there at the start spread the curse.
+
+  ```python
+  grid = [[1, 1, 1],
+          [1, 0, 1],
+          [1, 1, 1]]
+  spread_curse(grid)
+  # grid -> [[1, 0, 1], [0, 0, 0], [1, 0, 1]]
+  ```
+starter: |
+  def spread_curse(grid):
+      for r in range(len(grid)):
+          for c in range(len(grid[0])):
+              if grid[r][c] == 0:
+                  grid[r] = [0] * len(grid[0])
+tests: |
+  def test_example():
+      fn = student_function("spread_curse")
+      grid = [[1, 1, 1], [1, 0, 1], [1, 1, 1]]
+      rows = list(grid)
+      got = call(fn, grid)
+      check(got is None, "Change the grid in place and return nothing.")
+      check(grid == [[1, 0, 1], [0, 0, 0], [1, 0, 1]], f"The grid became {grid!r}.")
+      check(all(a is b for a, b in zip(grid, rows)), "Keep the same row lists - change their contents.")
+
+  def test_spreading_too_far():
+      fn = student_function("spread_curse")
+      grid = [[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]]
+      call(fn, grid)
+      check(grid == [[0, 0, 0, 0], [0, 4, 5, 0], [0, 3, 1, 0]], f"You gave {grid!r}. Only the ORIGINAL zeros spread - the new ones mustn't spread again.")
+
+  def test_edges():
+      fn = student_function("spread_curse")
+      grid = [[5]]
+      call(fn, grid)
+      check(grid == [[5]], "No zeros, no curse.")
+      grid = [[1, 0, 1]]
+      call(fn, grid)
+      check(grid == [[0, 0, 0]], "One row with a zero: the whole row.")
+hints:
+  nudge: First find every cursed row and column. Only then change anything.
+  question: Why does zeroing a row as soon as you find a 0 curse squares that shouldn't be cursed?
+  pseudocode: |
+    cursed_rows = the rows that hold a 0; cursed_cols = the columns that hold a 0
+    for every square: if its row or its column is cursed, set it to 0
+  flaw: If the whole grid ends up zero, new zeros spread the curse again - record the cursed rows and columns before changing anything.
+  analogous: |
+    ```python
+    def mark_full_rows(grid):
+        full = {r for r, row in enumerate(grid) if all(row)}
+        for r in full:
+            grid[r][0] = "FULL"
+    ```

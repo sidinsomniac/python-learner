@@ -1,0 +1,74 @@
+tier: warmup
+type: practice
+title: The Data Layer
+task: |
+  The starter gives you a `Mark` dataclass. Write a class `MarkStore`:
+
+  - `add(mark)` stores a `Mark`;
+  - `marks_for(champion)` returns that champion's marks, in the order added;
+  - `totals()` returns a dict: champion → the sum of their scores;
+  - `judges()` returns the judges who gave any mark, sorted, each once.
+
+  ```python
+  store = MarkStore()
+  store.add(Mark("Maxime", "Fleur", 9))
+  store.add(Mark("Crouch", "Fleur", 8))
+  print(store.totals())     # -> {'Fleur': 17}
+  print(store.judges())     # -> ['Crouch', 'Maxime']
+  ```
+starter: |
+  from dataclasses import dataclass
+
+
+  @dataclass(frozen=True)
+  class Mark:
+      judge: str
+      champion: str
+      score: int
+
+
+  class MarkStore:
+      def __init__(self):
+          pass
+tests: |
+  def test_store():
+      MarkStore = student_class("MarkStore")
+      Mark = MarkStore.__init__.__globals__["Mark"] if hasattr(MarkStore.__init__, "__globals__") else None
+      check(Mark is not None, "Keep the Mark dataclass from the starter, and give MarkStore an __init__.")
+      store = call(MarkStore)
+      for m in [Mark("Maxime", "Fleur", 9), Mark("Crouch", "Fleur", 8), Mark("Crouch", "Krum", 10)]:
+          call(store.add, m)
+      check(call(store.marks_for, "Fleur") == [Mark("Maxime", "Fleur", 9), Mark("Crouch", "Fleur", 8)], "marks_for('Fleur') should give her two marks, in the order added.")
+      check(call(store.marks_for, "Harry") == [], "No marks: an empty list.")
+      check(call(store.totals) == {"Fleur": 17, "Krum": 10}, f"totals() gave {call(store.totals)!r}.")
+      check(call(store.judges) == ["Crouch", "Maxime"], "judges() is sorted, each judge once.")
+
+  def test_separate_stores():
+      MarkStore = student_class("MarkStore")
+      Mark = MarkStore.__init__.__globals__["Mark"]
+      a, b = call(MarkStore), call(MarkStore)
+      call(a.add, Mark("Bagman", "Cedric", 7))
+      check(call(b.totals) == {}, "Two stores must not share their marks.")
+      check(call(call(MarkStore).judges) == [], "A new store has no judges.")
+hints:
+  nudge: The store keeps a list of marks; every method is a small question asked of that list.
+  question: Where does each store's list get created, so two stores don't share one?
+  pseudocode: |
+    __init__: an empty list of marks on self
+    add: append the mark
+    marks_for: the marks whose champion matches, in order
+    totals: add each mark's score to a running total for its champion
+    judges: the set of judges, sorted
+  flaw: If a second store sees the first store's marks, the list lives on the class, not on self.
+  analogous: |
+    ```python
+    class Ledger:
+        def __init__(self):
+            self.lines = []
+
+        def record(self, who, amount):
+            self.lines.append((who, amount))
+
+        def owed(self, who):
+            return sum(a for w, a in self.lines if w == who)
+    ```

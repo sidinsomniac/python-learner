@@ -240,6 +240,7 @@ export function CardFace({
 }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [prophecy, setProphecy] = useState("");
+  const [exactly, setExactly] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   if (card.type === "choice") {
@@ -347,7 +348,9 @@ export function CardFace({
     setBusy(true);
     try {
       const actual = await python.run(card.code, []);
-      onAnswer(compareProphecy(prophecy, actual.stdout).correct);
+      const verdict = compareProphecy(prophecy, actual.stdout);
+      if (verdict.correct && !verdict.exact) setExactly(actual.stdout.trimEnd());
+      onAnswer(verdict.correct);
     } finally {
       setBusy(false);
     }
@@ -357,6 +360,11 @@ export function CardFace({
       <p className="review-q">{card.q ? <span dangerouslySetInnerHTML={{ __html: renderInline(card.q) }} /> : "What does this print?"}</p>
       <pre className="console review-code">{card.code}</pre>
       <textarea value={prophecy} onChange={(e) => setProphecy(e.target.value)} rows={3} disabled={result !== null} spellCheck={false} aria-label="Your prediction" />
+      {exactly !== null && (
+        <p className="small muted" data-testid="exact-output">
+          Right! Python would print it as <code>{exactly}</code>
+        </p>
+      )}
       {result === null && (
         <button className="btn primary" onClick={check} disabled={busy || !prophecy.trim()}>
           Check

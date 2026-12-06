@@ -1,0 +1,80 @@
+tier: outstanding
+type: practice
+title: "Envelope Three: How Many Judges' Tents?"
+twist: scale - 20,000 meetings; the right structure makes it O(n log n)
+task: |
+  Before the third task, the judges hold meetings. Each meeting is a
+  `(start, end)` pair of minutes; a meeting ending at 30 frees its tent for
+  one starting at 30. Write `tents_needed(meetings)`: the smallest number of
+  tents so that no two meetings share a tent at the same time.
+
+  ```python
+  tents_needed([(0, 30), (5, 10), (15, 20)])   # -> 2
+  tents_needed([(7, 10), (2, 4)])              # -> 1
+  ```
+
+  There can be 20,000 meetings.
+starter: |
+  import heapq
+
+
+  def tents_needed(meetings):
+      most = 0
+      for start, end in meetings:
+          busy = sum(1 for s, e in meetings if s <= start < e)
+          most = max(most, busy)
+      return most
+tests: |
+  import random
+
+  def test_examples():
+      fn = student_function("tents_needed")
+      check(call(fn, [(0, 30), (5, 10), (15, 20)]) == 2, "(0, 30) overlaps both others, but they don't overlap each other: 2 tents.")
+      check(call(fn, [(7, 10), (2, 4)]) == 1, "No overlap: 1 tent.")
+
+  def test_edges():
+      fn = student_function("tents_needed")
+      check(call(fn, []) == 0, "No meetings, no tents.")
+      check(call(fn, [(1, 5), (5, 9)]) == 1, "A meeting ending at 5 frees the tent for one starting at 5.")
+      check(call(fn, [(1, 5), (1, 5), (1, 5)]) == 3, "Three identical meetings need three tents.")
+      check(call(fn, [(1, 10), (2, 3), (4, 5), (6, 7), (2, 9)]) == 3, "At minute 2: (1,10), (2,3) and (2,9) - 3 tents.")
+
+  def test_many():
+      fn = student_function("tents_needed")
+      rng = random.Random(21)
+      meetings = []
+      for _ in range(20000):
+          start = rng.randrange(100000)
+          meetings.append((start, start + rng.randrange(1, 40)))
+      got = timed(fn, meetings, limit=2, question="Correct, but slow on 20,000 meetings. Sort by start, and keep only the end times of the tents in use - which end matters next?")
+      events = sorted([(s, 1) for s, e in meetings] + [(e, -1) for s, e in meetings])
+      busy = best = 0
+      for _, delta in events:
+          busy += delta
+          best = max(best, busy)
+      check(got == best, f"For 20,000 meetings the answer is {best}; you gave {got!r}.")
+hints:
+  nudge: Go through meetings in order of start. Keep the end times of the tents in use; the one that frees up soonest is the only one you need to look at.
+  question: When a new meeting starts, which tents can be reused - and how do you find the earliest-ending one quickly?
+  pseudocode: |
+    ends = an empty min-heap; most = 0
+    for each meeting in order of start:
+        while the earliest end in the heap is at or before this start: pop it
+        push this meeting's end
+        most = the bigger of most and the heap's size
+    give back most
+  flaw: If (1, 5) and (5, 9) need 2 tents, your comparison is strict - an end at 5 frees the tent for a start at 5.
+  analogous: |
+    ```python
+    import heapq
+
+    def busiest_moment(shifts):
+        on_duty = []
+        peak = 0
+        for start, end in sorted(shifts):
+            while on_duty and on_duty[0] <= start:
+                heapq.heappop(on_duty)
+            heapq.heappush(on_duty, end)
+            peak = max(peak, len(on_duty))
+        return peak
+    ```

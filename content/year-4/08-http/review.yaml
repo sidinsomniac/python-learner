@@ -1,0 +1,19 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: status-blame
+  type: choice
+  q: "Which status code means the server broke, not your request?"
+  options: ["404", "429", "500", "400"]
+  answer: 2
+  why: 5xx codes are server-side failures; 4xx codes say the request itself was the problem.
+- id: retry-after
+  type: choice
+  q: "A 429 response has the header `Retry-After: 5`. What should a polite client do?"
+  options: ["Retry immediately, in a loop", "Wait 5 seconds, then retry - a limited number of times", "Treat it as 404"]
+  answer: 1
+  why: The service is telling you exactly how long to back off. Retry after that, and give up after a few attempts.
+- id: get-vs-post
+  type: choice
+  q: Sending a new judge's mark to the service is usually which method?
+  options: ["GET", "POST", "Either - they're the same"]
+  answer: 1
+  why: GET asks for something; POST creates something, carrying the new data in its body.

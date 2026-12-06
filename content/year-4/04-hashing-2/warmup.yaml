@@ -1,0 +1,52 @@
+tier: warmup
+type: practice
+title: Rita's Headline Pattern
+task: |
+  Rita's headlines follow patterns. A headline **follows** a pattern like
+  `"abba"` when its words line up with the letters one-to-one: the same letter
+  always means the same word, and different letters mean different words.
+
+  Write `follows(pattern, headline)`. Words are separated by single spaces.
+
+  ```python
+  follows("abba", "champion stumbles stumbles champion")   # -> True
+  follows("abba", "champion stumbles stumbles dragon")     # -> False
+  follows("aaaa", "tears tears tears tears")               # -> True
+  follows("abba", "tears tears tears tears")               # -> False
+  ```
+starter: |
+  def follows(pattern, headline):
+      return False
+tests: |
+  def test_examples():
+      fn = student_function("follows")
+      check(call(fn, "abba", "champion stumbles stumbles champion") is True, "a=champion, b=stumbles, then b and a again.")
+      check(call(fn, "abba", "champion stumbles stumbles dragon") is False, "The last a would have to be dragon, but a is already champion.")
+      check(call(fn, "aaaa", "tears tears tears tears") is True, "One letter, one word.")
+      got = call(fn, "abba", "tears tears tears tears")
+      check(got is False, f"follows('abba', 'tears ...') gave {got!r}. Can a and b both mean 'tears'?")
+
+  def test_lengths():
+      fn = student_function("follows")
+      check(call(fn, "ab", "one two three") is False, "Two letters, three words - they can't line up.")
+      check(call(fn, "abc", "x y") is False, "Three letters, two words.")
+      check(call(fn, "a", "drama") is True, "One letter, one word.")
+hints:
+  nudge: It's the same-shape idea from Part 1, but pairing letters with whole words.
+  question: After splitting the headline, what must be true about the lengths before you even start pairing?
+  pseudocode: |
+    words = the headline split into words
+    if there are not as many words as letters: no
+    walk letters and words side by side, remembering the pairing in both directions
+    any clash in either direction: no; otherwise yes
+  flaw: If "abba" with four "tears" says True, you checked letter to word only - check word to letter too.
+  analogous: |
+    ```python
+    def same_seating(houses, tables):
+        seen = {}
+        used = {}
+        for h, t in zip(houses, tables):
+            if seen.setdefault(h, t) != t or used.setdefault(t, h) != h:
+                return "mixed up"
+        return "fine"
+    ```

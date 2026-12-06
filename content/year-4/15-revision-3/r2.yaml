@@ -1,0 +1,54 @@
+tier: review
+type: repair
+title: The Client That Never Gave Up
+files:
+  .owlpost.json: |
+    {"/judges": [{"status": 503}, {"json": ["Bagman", "Crouch"]}]}
+task: |
+  `judges(attempts)` should try `/judges` at most `attempts` times, waiting
+  2 seconds between attempts, and return the JSON on success. If every
+  attempt fails it should raise the last response's error with
+  `raise_for_status()`. Against a service that never recovers, it never
+  stops. Repair it.
+
+  ```python
+  judges(3)   # -> ['Bagman', 'Crouch']   (the 2nd attempt works)
+  ```
+starter: |
+  import owl_post
+
+
+  def judges(attempts):
+      tries = 0
+      while tries < attempts:
+          r = owl_post.get("/judges")
+          if r.ok:
+              return r.json()
+          owl_post.sleep(2)
+      r.raise_for_status()
+tests: |
+  def test_recovers():
+      fn = student_function("judges")
+      check(call(fn, 3) == ["Bagman", "Crouch"], "The second attempt works.")
+      check(owl_clock() == 2, "One failed attempt means one 2-second wait.")
+
+  def test_gives_up():
+      fn = student_function("judges")
+      owl_routes({"/judges": [{"status": 503}]})
+      kind, _ = raised(fn, 3)
+      check(kind == "OwlPostError", f"After 3 failures, raise_for_status() should raise OwlPostError - got {kind}.")
+      check(len(owl_requests()) == 3, f"Exactly 3 attempts, not {len(owl_requests())}.")
+hints:
+  nudge: The loop checks `tries`, but does anything ever change it?
+  question: What should happen to the counter after each failed attempt?
+  pseudocode: |
+    after each failed attempt, count it
+    (optionally) don't wait after the last one
+  flaw: If it now stops but makes 4 requests, check where the counter goes up relative to the request.
+  analogous: |
+    ```python
+    knocks = 0
+    while knocks < 3:
+        print("knock")
+        knocks += 1
+    ```

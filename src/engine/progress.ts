@@ -163,20 +163,58 @@ export function reviewRulesFor(lessonId: string): string[] {
 // ---------------------------------------------------------------------------
 
 /** Compare a Divination prophecy to the real output, line by line. */
+/** Punctuation where Python's own spacing is a display detail: `{'owl':3}` means the same as `{'owl': 3}`. */
+const LOOSE_AROUND = /\s*([,:;()[\]{}])\s*/g;
+
+/**
+ * A prophecy line in a form that ignores display details but keeps meaning:
+ * spaces next to , : ; and brackets are dropped (outside quotes only), and
+ * 'single' or "double" quoted text compares by its contents. Spaces inside
+ * quotes, and between plain words or numbers, still count - `1 23` isn't `12 3`,
+ * and a padded `{x:>5}` table keeps its alignment.
+ */
+function looseLine(line: string): string {
+  let out = "";
+  let i = 0;
+  while (i < line.length) {
+    const quote = line[i];
+    if (quote === "'" || quote === '"') {
+      let j = i + 1;
+      while (j < line.length && line[j] !== quote) j += line[j] === "\\" ? 2 : 1;
+      out += `\u0000${line.slice(i + 1, j)}\u0000`;
+      i = j + 1;
+    } else {
+      let j = i;
+      while (j < line.length && line[j] !== "'" && line[j] !== '"') j++;
+      out += line.slice(i, j).replace(LOOSE_AROUND, "$1");
+      i = j;
+    }
+  }
+  return out.trim();
+}
+
 export function compareProphecy(prediction: string, actual: string) {
   const norm = (s: string) =>
     s.replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).join("\n").replace(/\n+$/, "").split("\n");
   const want = norm(actual);
   const got = norm(prediction);
   let firstWrongLine: number | null = null;
+  let exact = true;
   for (let i = 0; i < Math.max(want.length, got.length); i++) {
-    if ((want[i] ?? null) !== (got[i] ?? null)) {
-      firstWrongLine = i + 1;
-      break;
+    const w = want[i] ?? null;
+    const g = got[i] ?? null;
+    if (w === g) continue;
+    if (w !== null && g !== null && looseLine(w) === looseLine(g)) {
+      exact = false;
+      continue;
     }
+    firstWrongLine = i + 1;
+    break;
   }
   return {
     correct: firstWrongLine === null,
+    /** Correct, but only once spacing or quote style was forgiven. */
+    exact: firstWrongLine === null && exact,
     firstWrongLine,
     expectedLineCount: want.length,
     predictedLineCount: got.length,

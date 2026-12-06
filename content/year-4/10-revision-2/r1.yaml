@@ -1,0 +1,40 @@
+tier: review
+type: divination
+title: Three Owls, Three Answers
+task: Predict every line.
+files:
+  .owlpost.json: |
+    {
+      "/champions/krum": {"json": {"name": "Krum", "points": 40}},
+      "/champions/fleur": [{"status": 429, "headers": {"Retry-After": "2"}}, {"json": {"name": "Fleur", "points": 39}}],
+      "/champions/cedric": {"status": 500, "json": {"error": "owl fell over"}}
+    }
+snippet: |
+  import owl_post
+
+  for name in ["krum", "fleur", "cedric", "harry"]:
+      r = owl_post.get("/champions/" + name)
+      if r.status_code == 429:
+          owl_post.sleep(int(r.headers["retry-after"]))
+          r = owl_post.get("/champions/" + name)
+      if r.ok:
+          print(name, r.json()["points"])
+      else:
+          print(name, "failed with", r.status_code)
+  print("clock:", owl_post.now())
+hints:
+  nudge: Follow each name in turn. Only one of them gets a second try.
+  question: Which route answers 429 first and then 200? What status does a name with no route get?
+  pseudocode: |
+    krum: 200 straight away
+    fleur: 429, wait 2 on the owl clock, then 200
+    cedric: 500, which isn't ok, and isn't retried here
+    harry: no route at all
+    finally the clock shows the total waiting
+  flaw: The usual slip is to think harry raises an error. A missing route is just a 404 response.
+  analogous: |
+    ```python
+    import owl_post
+    r = owl_post.get("/nowhere")
+    print(r.ok, r.status_code)   # False 404
+    ```

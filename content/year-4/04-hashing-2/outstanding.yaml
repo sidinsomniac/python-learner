@@ -1,0 +1,81 @@
+tier: outstanding
+type: practice
+title: The Longest Row of Seats
+twist: scale - O(n), and no sorting allowed
+task: |
+  The judges' stand has numbered seats, and the feed lists which ones were
+  occupied, in no particular order (possibly with repeats). Write
+  `longest_row(seats)`: the length of the longest run of **consecutive seat
+  numbers** that were all occupied.
+
+  ```python
+  longest_row([102, 4, 100, 1, 101, 3, 2])
+  # -> 4   (1, 2, 3, 4)
+  longest_row([5, 5, 6])
+  # -> 2
+  ```
+
+  Sorting would make this easy, so **no `sorted()` and no `.sort()`**. The
+  stand has 20,000 seats.
+starter: |
+  def longest_row(seats):
+      taken = set(seats)
+      best = 0
+      for seat in taken:
+          length = 1
+          while seat + length in taken:
+              length += 1
+          best = max(best, length)
+      return best
+tests: |
+  import random
+
+  def test_examples():
+      fn = student_function("longest_row")
+      check(call(fn, [102, 4, 100, 1, 101, 3, 2]) == 4, "1, 2, 3, 4 is the longest run.")
+      check(call(fn, [5, 5, 6]) == 2, "A repeated seat counts once: 5, 6.")
+
+  def test_edges():
+      fn = student_function("longest_row")
+      check(call(fn, []) == 0, "No seats, no run.")
+      check(call(fn, [7]) == 1, "One seat is a run of 1.")
+      check(call(fn, [-2, -1, 0, 1]) == 4, "Seat numbers can be negative.")
+      check(call(fn, [10, 30, 20]) == 1, "No two seats are neighbours.")
+
+  def test_no_sorting():
+      student_function("longest_row")
+      check(not calls("sorted") and not calls("sort"), "No sorted() or .sort() here - a set can tell you where each run starts.")
+
+  def test_full_stand():
+      fn = student_function("longest_row")
+      rng = random.Random(12)
+      seats = list(range(0, 20000))
+      rng.shuffle(seats)
+      got = timed(fn, seats, limit=1.5, question="Correct, but slow on 20,000 seats. Are you counting the same run again from every seat in it? Only start counting where a run begins.")
+      check(got == 20000, f"Every seat is taken, so the run is 20,000 long. You gave {got!r}.")
+hints:
+  nudge: Put the seats in a set. A run only needs counting from its first seat.
+  question: How can you tell, with one look-up, that a seat is the first seat of its run?
+  pseudocode: |
+    taken = the seats as a set
+    best = 0
+    for each seat in taken:
+        if the seat before it is taken: skip it (it isn't a start)
+        otherwise count upwards while the next seat is taken
+        best = the bigger of best and that count
+    give back best
+  flaw: If it's correct but slow, you're counting from every seat. In a run of 20,000, that's 20,000 counts of up to 20,000 each.
+  analogous: |
+    ```python
+    def longest_streak(days):
+        marked = set(days)
+        longest = 0
+        for d in marked:
+            if d - 1 in marked:
+                continue
+            span = 1
+            while d + span in marked:
+                span += 1
+            longest = max(longest, span)
+        return longest
+    ```

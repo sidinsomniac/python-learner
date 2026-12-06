@@ -1,0 +1,51 @@
+tier: review
+type: repair
+title: The Owl That Flew in Circles
+task: |
+  `hops_to(routes, start, goal)` should give the fewest hops from `start` to
+  `goal`, or `-1` if it can't be reached. On maps with a loop it never
+  finishes. Repair it.
+
+  ```python
+  routes = {"A": ["B"], "B": ["C", "A"], "C": ["D"]}
+  hops_to(routes, "A", "D")   # -> 3
+  hops_to(routes, "D", "A")   # -> -1
+  ```
+starter: |
+  from collections import deque
+
+
+  def hops_to(routes, start, goal):
+      queue = deque([(start, 0)])
+      while queue:
+          tower, hops = queue.popleft()
+          if tower == goal:
+              return hops
+          for nxt in routes.get(tower, []):
+              queue.append((nxt, hops + 1))
+      return -1
+tests: |
+  def test_loop():
+      fn = student_function("hops_to")
+      routes = {"A": ["B"], "B": ["C", "A"], "C": ["D"]}
+      check(call(fn, routes, "A", "D") == 3, "A -> B -> C -> D is 3 hops.")
+      check(call(fn, routes, "D", "A") == -1, "Nothing leaves D, so A can't be reached.")
+      check(call(fn, {"A": ["B"], "B": ["A"]}, "A", "Z") == -1, "Two towers pointing at each other, and no Z: the spell must stop with -1.")
+
+  def test_same_place():
+      fn = student_function("hops_to")
+      check(call(fn, {}, "A", "A") == 0, "From A to A is 0 hops.")
+hints:
+  nudge: The search keeps revisiting towers it has already explored.
+  question: What would remember every tower already queued, so the loop between A and B is only followed once?
+  pseudocode: |
+    seen = a set holding the start
+    when looking at the next towers, skip any already seen; mark the rest as seen as you queue them
+  flaw: If it still runs forever, check you mark towers when you queue them, and check seen before queueing.
+  analogous: |
+    ```python
+    visited = {"start"}
+    for nxt in ["a", "start", "b"]:
+        if nxt not in visited:
+            visited.add(nxt)
+    ```

@@ -1,0 +1,41 @@
+tier: review
+type: divination
+title: The Two Champions
+task: Predict every line.
+snippet: |
+  from dataclasses import dataclass, field
+
+  class Tent:
+      beds = []
+
+      def __init__(self, school):
+          self.school = school
+
+  @dataclass
+  class Flag:
+      school: str
+      colours: list = field(default_factory=list)
+
+  a, b = Tent("Hogwarts"), Tent("Durmstrang")
+  a.beds.append("Cedric")
+  print(b.beds)
+  x, y = Flag("Hogwarts"), Flag("Durmstrang")
+  x.colours.append("red")
+  print(y.colours, x == Flag("Hogwarts", ["red"]))
+hints:
+  nudge: Two classes that look alike. Ask, for each list, how many times it's created.
+  question: Is `beds` created once or once per tent? What does `default_factory` do for each Flag?
+  pseudocode: |
+    the Tent list lives on the class, so both tents share it
+    each Flag gets a brand-new list from the factory
+    dataclass equality compares every field
+  flaw: The usual slip is to think `b.beds` is empty because Durmstrang never added a bed.
+  analogous: |
+    ```python
+    class Box:
+        shared = {}
+
+    p, q = Box(), Box()
+    p.shared["k"] = 1
+    print(q.shared)   # {'k': 1}
+    ```

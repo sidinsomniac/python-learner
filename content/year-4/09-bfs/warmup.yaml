@@ -1,0 +1,64 @@
+tier: warmup
+type: practice
+title: Can the Owl Get There?
+task: |
+  The route map is a dict: each tower lists the towers an owl can fly to
+  next (one way only). Towers with no outgoing routes may be missing from the
+  dict altogether.
+
+  Write `can_reach(routes, start, goal)`: `True` if an owl can get from
+  `start` to `goal`.
+
+  ```python
+  routes = {"Hogwarts": ["Hogsmeade"], "Hogsmeade": ["Leeds", "Forest"], "Leeds": ["London"]}
+  can_reach(routes, "Hogwarts", "London")   # -> True
+  can_reach(routes, "London", "Hogwarts")   # -> False (one way only)
+  ```
+
+  Some maps have loops. Your spell must still finish.
+starter: |
+  from collections import deque
+
+
+  def can_reach(routes, start, goal):
+      for nxt in routes[start]:
+          if nxt == goal:
+              return True
+      return False
+tests: |
+  def test_examples():
+      fn = student_function("can_reach")
+      routes = {"Hogwarts": ["Hogsmeade"], "Hogsmeade": ["Leeds", "Forest"], "Leeds": ["London"]}
+      check(call(fn, routes, "Hogwarts", "London") is True, "Hogwarts -> Hogsmeade -> Leeds -> London. Are you looking further than one hop?")
+      check(call(fn, routes, "London", "Hogwarts") is False, "Routes are one way. London has none at all - does that crash your spell?")
+
+  def test_edges():
+      fn = student_function("can_reach")
+      check(call(fn, {}, "Hogwarts", "Hogwarts") is True, "An owl is already where it starts.")
+      loop = {"A": ["B"], "B": ["C"], "C": ["A"]}
+      check(call(fn, loop, "A", "Z") is False, "A loop with no way out: the answer is False - and the spell must stop.")
+      check(call(fn, loop, "B", "A") is True, "B -> C -> A.")
+hints:
+  nudge: Explore outwards from the start with a queue, never visiting a tower twice.
+  question: What stops your search going round a loop forever - and what should happen for a tower that isn't in the dict?
+  pseudocode: |
+    seen = a set holding the start; queue = a deque holding the start
+    while the queue isn't empty:
+        tower = take from the front
+        if tower is the goal: yes
+        for each next tower (none if the tower isn't in the dict): if not seen, mark it and queue it
+    no
+  flaw: If the loop test never finishes, a tower is being queued again after it's been explored - mark towers as seen.
+  analogous: |
+    ```python
+    def count_reachable(links, first):
+        found = {first}
+        todo = deque([first])
+        while todo:
+            here = todo.popleft()
+            for there in links.get(here, []):
+                if there not in found:
+                    found.add(there)
+                    todo.append(there)
+        return len(found)
+    ```

@@ -1,0 +1,68 @@
+tier: outstanding
+type: practice
+title: Marks That Can't Be Changed
+twist: combination - frozen, ordered dataclasses as set members and sort keys
+task: |
+  Judges' marks must never change once given. Write:
+
+  - `Mark`, a dataclass that is **frozen** and **ordered**, with fields
+    `score: int`, `judge: str` and `champion: str`, in that order. Marks then
+    sort by score, then judge, then champion; changing a field raises an
+    error; and identical marks collapse in a set.
+  - `best_marks(marks, n)`: the `n` highest **distinct** marks, highest
+    first.
+
+  ```python
+  m = [Mark(7, "Bagman", "Cedric"), Mark(9, "Crouch", "Fleur"), Mark(7, "Bagman", "Cedric")]
+  print(best_marks(m, 2))
+  # -> [Mark(score=9, judge='Crouch', champion='Fleur'), Mark(score=7, judge='Bagman', champion='Cedric')]
+  ```
+starter: |
+  from dataclasses import dataclass
+
+
+  def best_marks(marks, n):
+      return marks[:n]
+tests: |
+  import dataclasses
+
+  def test_frozen_and_ordered():
+      Mark = student_class("Mark")
+      check(dataclasses.is_dataclass(Mark), "Mark should be a dataclass.")
+      m = call(Mark, 7, "Bagman", "Cedric")
+      try:
+          m.score = 10
+          changed = True
+      except dataclasses.FrozenInstanceError:
+          changed = False
+      check(not changed, "A mark could be changed after it was given. Which dataclass option makes objects read-only?")
+      check(call(Mark, 7, "Bagman", "Cedric") < call(Mark, 7, "Crouch", "Cedric"), "Marks should compare by score, then judge. Which option adds < and >?")
+      check(len({m, call(Mark, 7, "Bagman", "Cedric")}) == 1, "Two identical marks should be one item in a set.")
+
+  def test_best_marks():
+      Mark = student_class("Mark")
+      fn = student_function("best_marks")
+      marks = [call(Mark, 7, "Bagman", "Cedric"), call(Mark, 9, "Crouch", "Fleur"), call(Mark, 7, "Bagman", "Cedric"), call(Mark, 9, "Bagman", "Krum"), call(Mark, 3, "Maxime", "Cedric")]
+      got = call(fn, marks, 3)
+      want = [call(Mark, 9, "Crouch", "Fleur"), call(Mark, 9, "Bagman", "Krum"), call(Mark, 7, "Bagman", "Cedric")]
+      check(got == want, f"best_marks(marks, 3) gave {got!r}. Highest first, duplicates once - and ties ordered by judge, reversed with the rest.")
+      check(call(fn, marks, 10) == sorted(set(marks), reverse=True), "Asking for more marks than exist gives them all.")
+      check(call(fn, [], 2) == [], "No marks, no best marks.")
+hints:
+  nudge: Two options on the dataclass decorator do most of the work. Then a set removes duplicates and sorting does the rest.
+  question: Which options give `<` and make objects hashable - and how do you sort highest first?
+  pseudocode: |
+    Mark: a dataclass that is frozen and ordered, with score, judge and champion
+    best_marks: take the distinct marks, sort them from highest to lowest, keep the first n
+  flaw: If `{m1, m2}` raises "unhashable type", the dataclass isn't frozen - only frozen dataclasses get a hash.
+  analogous: |
+    ```python
+    from dataclasses import dataclass
+
+    @dataclass(order=True)
+    class Seat:
+        row: int
+        number: int
+
+    seats = sorted([Seat(2, 5), Seat(1, 9)], reverse=True)
+    ```

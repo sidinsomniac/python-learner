@@ -1,0 +1,64 @@
+tier: warmup
+type: practice
+title: Winky's Rota Card
+task: |
+  Write a dataclass `Shift` for one line of the elves' rota, with fields in
+  this order:
+
+  - `elf`, a string;
+  - `room`, a string;
+  - `hours`, a whole number that defaults to `8`.
+
+  ```python
+  print(Shift("Winky", "owlery"))
+  # -> Shift(elf='Winky', room='owlery', hours=8)
+  print(Shift("Dobby", "kitchens", 12) == Shift("Dobby", "kitchens", 12))
+  # -> True
+  ```
+
+  Then write `long_shifts(shifts)`: the elves (in order) whose shift is
+  **longer than 8 hours**.
+starter: |
+  from dataclasses import dataclass
+
+
+  class Shift:
+      pass
+
+
+  def long_shifts(shifts):
+      return []
+tests: |
+  import dataclasses
+
+  def test_dataclass():
+      Shift = student_class("Shift")
+      check(dataclasses.is_dataclass(Shift), "Shift should be a dataclass. Which decorator goes above the class line?")
+      s = call(Shift, "Winky", "owlery")
+      check(repr(s) == "Shift(elf='Winky', room='owlery', hours=8)", f"Shift('Winky', 'owlery') prints as {s!r}. Are the fields in the right order, with hours defaulting to 8?")
+      check(call(Shift, "Dobby", "kitchens", 12) == call(Shift, "Dobby", "kitchens", 12), "Two identical shifts should be equal.")
+
+  def test_long_shifts():
+      Shift = student_class("Shift")
+      fn = student_function("long_shifts")
+      rota = [call(Shift, "Winky", "owlery", 6), call(Shift, "Dobby", "kitchens", 12), call(Shift, "Hokey", "sorting"), call(Shift, "Tilly", "owlery", 9)]
+      got = call(fn, rota)
+      check(got == ["Dobby", "Tilly"], f"long_shifts gave {got!r}. Is exactly 8 hours 'longer than 8'?")
+      check(call(fn, []) == [], "An empty rota has no long shifts.")
+hints:
+  nudge: Import the decorator from `dataclasses`, then list the three fields with their types.
+  question: Where does the default for hours go, and why must it come after elf and room?
+  pseudocode: |
+    bring in dataclass from dataclasses
+    above Shift, the dataclass decorator; inside: elf as a string, room as a string, hours as a whole number set to 8
+    long_shifts: the elf of every shift whose hours are more than 8, in order
+  flaw: If Shift prints as <__main__.Shift object ...>, the decorator isn't on the class (it must be the line right above `class`).
+  analogous: |
+    ```python
+    from dataclasses import dataclass
+
+    @dataclass
+    class Letter:
+        to: str
+        sealed: bool = True
+    ```

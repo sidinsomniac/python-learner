@@ -1,0 +1,62 @@
+title: The Nearest Owls
+leetcodeLike: K Closest Points to Origin
+requires: y4-l08
+order: 2
+complexity:
+  options: ["O(n²)", "O(n log k)", "O(n log n) - you can't do better", "O(k)"]
+  answer: 1
+  why: Keeping a heap of only the k best means each owl costs O(log k). Sorting all n owls costs O(n log n), which is more when k is small.
+task: |
+  Owls are perched at `(x, y)` positions around the Owlery, which stands at
+  `(0, 0)`. Write `nearest(owls, k)`: the `k` owls closest to the Owlery
+  (straight-line distance), nearest first. Equal distances: smaller `x`
+  first, then smaller `y`. With fewer than `k` owls, return them all.
+
+  ```python
+  nearest([(3, 3), (5, -1), (-2, 4), (1, 1)], 2)
+  # -> [(1, 1), (3, 3)]
+  ```
+
+  There are 20,000 owls, and k is often small.
+starter: |
+  import heapq
+
+
+  def nearest(owls, k):
+      return owls[:k]
+tests: |
+  import random
+
+  def test_example():
+      fn = student_function("nearest")
+      got = call(fn, [(3, 3), (5, -1), (-2, 4), (1, 1)], 2)
+      check(got == [(1, 1), (3, 3)], f"You gave {got!r}. (1, 1) is about 1.4 away and (3, 3) about 4.2.")
+
+  def test_ties_and_edges():
+      fn = student_function("nearest")
+      check(call(fn, [(0, 5), (5, 0), (-5, 0), (3, 4)], 4) == [(-5, 0), (0, 5), (3, 4), (5, 0)], "All four are 5 away: smaller x first, then smaller y.")
+      check(call(fn, [(1, 1)], 3) == [(1, 1)], "Fewer owls than k: all of them.")
+      check(call(fn, [], 2) == [], "No owls, nobody nearby.")
+      check(call(fn, [(2, 2), (1, 1)], 0) == [], "k = 0 gives nobody.")
+
+  def test_many():
+      fn = student_function("nearest")
+      rng = random.Random(11)
+      owls = [(rng.randrange(-10000, 10000), rng.randrange(-10000, 10000)) for _ in range(20000)]
+      got = timed(fn, owls, 10, limit=2)
+      want = sorted(owls, key=lambda p: (p[0] * p[0] + p[1] * p[1], p[0], p[1]))[:10]
+      check(got == want, "The 10 nearest of 20,000 owls aren't right.")
+hints:
+  nudge: Comparing squared distances (x² + y²) gives the same order as real distances, with no square roots.
+  question: What tuple, used as a key, gives "nearest, then smaller x, then smaller y"?
+  pseudocode: |
+    key for an owl = (x*x + y*y, x, y)
+    give back the k smallest owls by that key, in order
+  flaw: If ties come out in the wrong order, your key only has the distance - add x and y after it.
+  analogous: |
+    ```python
+    import heapq
+
+    def lightest(parcels, k):
+        return heapq.nsmallest(k, parcels, key=lambda p: (p["weight"], p["name"]))
+    ```

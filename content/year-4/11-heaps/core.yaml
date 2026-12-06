@@ -1,0 +1,88 @@
+tier: core
+type: practice
+title: The Live Leaderboard
+twist: scale - 20,000 scores arrive one at a time; re-sorting after each is far too slow
+task: |
+  During the tasks, marks stream in one at a time. Write a class
+  `Leaderboard`:
+
+  - `Leaderboard(k)` remembers only what it needs to answer "what's the k-th
+    best score so far?";
+  - `add(score)` takes a new score and **returns the k-th largest score so
+    far**, or `None` while there are fewer than `k` scores.
+
+  ```python
+  board = Leaderboard(3)
+  for s in [4, 5, 8, 2, 9]:
+      print(board.add(s))
+  # None, None, 4, 4, 5
+  ```
+
+  The examiners add 20,000 scores with k = 500.
+starter: |
+  import heapq
+
+
+  class Leaderboard:
+      def __init__(self, k):
+          self.k = k
+          self.scores = []
+
+      def add(self, score):
+          self.scores.append(score)
+          ranked = sorted(self.scores, reverse=True)
+          if len(ranked) < self.k:
+              return None
+          return ranked[self.k - 1]
+tests: |
+  import random
+
+  def test_example():
+      Leaderboard = student_class("Leaderboard")
+      board = call(Leaderboard, 3)
+      got = [call(board.add, s) for s in [4, 5, 8, 2, 9]]
+      check(got == [None, None, 4, 4, 5], f"You gave {got!r}.")
+
+  def test_edges():
+      Leaderboard = student_class("Leaderboard")
+      one = call(Leaderboard, 1)
+      check([call(one.add, s) for s in [3, 1, 7]] == [3, 3, 7], "With k = 1 it's simply the best score so far.")
+      dup = call(Leaderboard, 2)
+      check([call(dup.add, s) for s in [5, 5, 5]] == [None, 5, 5], "Repeated scores count separately.")
+      neg = call(Leaderboard, 2)
+      check([call(neg.add, s) for s in [-1, -5, -3]] == [None, -5, -3], "Negative scores work too.")
+
+  def test_stream():
+      Leaderboard = student_class("Leaderboard")
+      rng = random.Random(8)
+      scores = [rng.randrange(10**6) for _ in range(20000)]
+      board = call(Leaderboard, 500)
+      def run():
+          return [board.add(s) for s in scores]
+      got = timed(run, limit=2, question="Correct, but slow for 20,000 scores. Does the board need to remember every score - or only the best 500, with the weakest of them on top?")
+      check(got[-1] == sorted(scores, reverse=True)[499], "The final 500th-best score is wrong.")
+      check(got[498] is None and got[499] is not None, "The answer appears at exactly the 500th score.")
+hints:
+  nudge: Keep only the best k scores, in a min-heap, so the weakest of them sits on top.
+  question: When a new score arrives and the heap already has k scores, which one should leave?
+  pseudocode: |
+    __init__: remember k and an empty heap
+    add(score):
+        push the score
+        if the heap has more than k scores: pop the smallest
+        if the heap has fewer than k scores: None; otherwise its top
+  flaw: If the answers are the k-th SMALLEST, you're popping the wrong end - a min-heap pops its smallest, which is exactly what should leave.
+  analogous: |
+    ```python
+    import heapq
+
+    class TopThree:
+        def __init__(self):
+            self.kept = []
+
+        def offer(self, x):
+            if len(self.kept) < 3:
+                heapq.heappush(self.kept, x)
+            elif x > self.kept[0]:
+                heapq.heapreplace(self.kept, x)
+    ```

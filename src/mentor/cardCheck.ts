@@ -21,7 +21,7 @@ export interface Feature {
 }
 
 export const FEATURES: Feature[] = [
-  { name: "f-strings", pattern: /\bf["']/, taughtIn: "y1-l06" },
+  { name: "f-strings", pattern: /\bf["']/, taughtIn: "y1-l05" },
   { name: "string methods", pattern: /\.(strip|lstrip|rstrip|replace|upper|lower|title|capitalize|startswith|endswith|find|count|isdigit|isalpha)\(/, taughtIn: "y1-l07" },
   { name: "slicing", pattern: /\[[^\]\n]*:[^\]\n]*\]/, taughtIn: "y1-l08a" },
   { name: "and / or / not", pattern: /\b(and|or|not)\b/, taughtIn: "y1-l09" },
@@ -41,18 +41,26 @@ export const FEATURES: Feature[] = [
   { name: "default and keyword arguments", pattern: /def\s+\w+\([^)]*=/, taughtIn: "y2-l08" },
   { name: "global / nonlocal", pattern: /^\s*(global|nonlocal)\b/m, taughtIn: "y2-l09" },
   { name: "imports", pattern: /^\s*(import|from)\s+\w+/m, taughtIn: "y2-l10" },
-  { name: "split, join, partition", pattern: /\.(split|join|partition|rpartition|splitlines)\(/, taughtIn: "y2-l11" },
+  { name: "split()", pattern: /\.split\(/, taughtIn: "y1-l13a" },
+  { name: "join", pattern: /\.join\(/, taughtIn: "y2-l03b" }, // first needed (and shown in a hint) in 3b; lectured in 6a
+  { name: "partition, splitlines", pattern: /\.(partition|rpartition|splitlines)\(/, taughtIn: "y2-l11" },
   { name: "ord / chr", pattern: /\b(ord|chr)\(/, taughtIn: "y2-l13" },
   { name: "assert", pattern: /^\s*assert\b/m, taughtIn: "y2-l14" },
   { name: "try / except", pattern: /^\s*(try|except|finally)\b/m, taughtIn: "y3-l01a" },
   { name: "raise and isinstance", pattern: /^\s*raise\b|\bisinstance\(/m, taughtIn: "y3-l01b" },
   { name: "files", pattern: /\bopen\(|^\s*with\b/m, taughtIn: "y3-l02" },
-  { name: "lambda, map, filter, key=", pattern: /\blambda\b|\bmap\(|\bfilter\(|\bkey\s*=/, taughtIn: "y3-l03" },
+  { name: "lambda, map, filter, key=", pattern: /\blambda\b|\bmap\(|\bfilter\(|[(,]\s*key\s*=/, taughtIn: "y3-l03" },
   { name: "*args and **kwargs", pattern: /def\s+\w+\([^)]*\*|\*\*\w+/, taughtIn: "y3-l04" },
-  { name: "classes", pattern: /^\s*class\b/m, taughtIn: null },
+  { name: "classes", pattern: /^\s*class\b/m, taughtIn: "y4-l01" },
+  { name: "dataclasses and enums", pattern: /\bdataclass\b|\bEnum\b|\bfield\(/, taughtIn: "y4-l02" },
+  { name: "type hints", pattern: /def\s+\w+\([^)]*\w\s*:\s*[A-Za-z]|\)\s*->/, taughtIn: "y4-l02" },
+  { name: "owl_post", pattern: /\bowl_post\b/, taughtIn: "y4-l06" },
+  { name: "deque", pattern: /\bdeque\b/, taughtIn: "y4-l07" },
+  { name: "heapq", pattern: /\bheapq\b|\bheappush\(|\bheappop\(/, taughtIn: "y4-l08" },
+  { name: "raise from and logging", pattern: /\braise\b[^\n]*\bfrom\b|\blogging\b/, taughtIn: "y4-l11" },
   { name: "generators", pattern: /\byield\b/, taughtIn: null },
   { name: "async", pattern: /\b(async|await)\b/, taughtIn: null },
-  { name: "decorators", pattern: /^\s*@\w+/m, taughtIn: null },
+  { name: "decorators", pattern: /^\s*@(?!dataclass\b)\w+/m, taughtIn: null },
   { name: "walrus", pattern: /:=/, taughtIn: null },
   { name: "match", pattern: /^\s*match\s+\S.*:\s*$/m, taughtIn: null },
 ];
@@ -88,7 +96,7 @@ function stripStrings(code: string): string {
     // Keep the f-string marker visible for the f-string feature.
     const q = s[0] === '"' ? '"' : "'";
     return `${q}${q}`;
-  });
+  }).replace(/#.*$/gm, ""); // comments aren't code: "# a and b" uses no `and`
 }
 
 /** Every piece of code a card shows. */

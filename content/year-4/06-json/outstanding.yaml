@@ -1,0 +1,91 @@
+tier: outstanding
+type: practice
+title: The Round Trip
+twist: combination - JSON to dataclasses and back, exactly
+task: |
+  Judges' marks travel as JSON. Write:
+
+  - `Mark`, a dataclass with `judge: str`, `champion: str`, `score: int`
+    and `comment: Optional[str] = None`.
+  - `load_marks(payload)`: JSON text holding a list of mark objects →
+    a list of `Mark`. **Unknown keys are ignored** (the feed adds extras).
+  - `dump_marks(marks)`: a list of `Mark` → JSON text, with keys sorted and
+    an indent of 2, leaving out `comment` when it's `None`.
+
+  A round trip must be exact: `dump_marks(load_marks(dump_marks(m)))` equals
+  `dump_marks(m)`.
+
+  ```python
+  marks = load_marks('[{"judge": "Maxime", "champion": "Fleur", "score": 9, "relay": "R9"}]')
+  print(marks)
+  # -> [Mark(judge='Maxime', champion='Fleur', score=9, comment=None)]
+  print(dump_marks(marks))
+  # [
+  #   {
+  #     "champion": "Fleur",
+  #     "judge": "Maxime",
+  #     "score": 9
+  #   }
+  # ]
+  ```
+starter: |
+  import json
+  from dataclasses import dataclass, asdict, fields
+  from typing import Optional
+
+
+  def load_marks(payload):
+      return json.loads(payload)
+
+
+  def dump_marks(marks):
+      return json.dumps(marks)
+tests: |
+  import json
+
+  def test_load():
+      fn = student_function("load_marks")
+      Mark = fn.__globals__.get("Mark")
+      check(Mark is not None, "Define a Mark dataclass to go with load_marks.")
+      got = call(fn, '[{"judge": "Maxime", "champion": "Fleur", "score": 9, "relay": "R9"}]')
+      check(got == [Mark("Maxime", "Fleur", 9)], f"load_marks gave {got!r}. Are unknown keys like 'relay' left out?")
+      got = call(fn, '[{"judge": "Bagman", "champion": "Cedric", "score": 7, "comment": "brave"}]')
+      check(got[0].comment == "brave", "A comment, when present, is kept.")
+      check(call(fn, "[]") == [], "An empty list of marks loads as an empty list.")
+
+  def test_dump():
+      fn = student_function("dump_marks")
+      Mark = fn.__globals__.get("Mark")
+      text = call(fn, [Mark("Maxime", "Fleur", 9), Mark("Bagman", "Cedric", 7, "brave")])
+      want = json.dumps([{"champion": "Fleur", "judge": "Maxime", "score": 9}, {"champion": "Cedric", "comment": "brave", "judge": "Bagman", "score": 7}], sort_keys=True, indent=2)
+      check(text == want, f"dump_marks gave:\\n{text}\\nKeys sorted, indent 2, and no comment key when it's None.")
+
+  def test_round_trip():
+      dump = student_function("dump_marks")
+      load = dump.__globals__["load_marks"]
+      Mark = dump.__globals__["Mark"]
+      marks = [Mark("Karkaroff", "Krum", 10), Mark("Crouch", "Fleur", 8, "precise")]
+      once = call(dump, marks)
+      twice = call(dump, call(load, once))
+      check(once == twice, "A round trip changed the JSON. Does loading then dumping give back exactly the same text?")
+hints:
+  nudge: Load to dicts, keep only the keys the dataclass knows, and build Marks. Going back, turn each Mark into a dict and drop a None comment.
+  question: How can you ask a dataclass for the names of its fields, so unknown keys can be filtered out?
+  pseudocode: |
+    Mark: a dataclass with judge, champion, score, and comment defaulting to None
+    load_marks: for each dict in the loaded list, keep only keys that are Mark's field names, and build a Mark from them
+    dump_marks: for each mark, its fields as a dict, without comment if comment is None; then dump the list with sorted keys and indent 2
+  flaw: If load_marks raises "unexpected keyword argument 'relay'", you passed every key to Mark - filter to the known fields first.
+  analogous: |
+    ```python
+    from dataclasses import dataclass, fields
+
+    @dataclass
+    class Owl:
+        name: str
+        speed: int = 0
+
+    known = {f.name for f in fields(Owl)}
+    raw = {"name": "Pig", "speed": 12, "colour": "grey"}
+    pig = Owl(**{k: v for k, v in raw.items() if k in known})
+    ```

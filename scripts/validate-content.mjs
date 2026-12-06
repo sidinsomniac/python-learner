@@ -44,8 +44,15 @@ const py = await loadPyodide();
 py.runPython(read(root, "src", "runtime", "harness.py"));
 // No worker to terminate here, so stop runaway spells by counting lines.
 py.runPython("STEP_LIMIT = 200_000");
-const grade = (code, tests, inputs, review = [], files = {}) =>
-  JSON.parse(py.globals.get("grade_json")(code, tests, JSON.stringify(inputs), JSON.stringify(review), JSON.stringify(files)));
+const grade = (code, tests, inputs, review = [], files = {}) => {
+  try {
+    return JSON.parse(py.globals.get("grade_json")(code, tests, JSON.stringify(inputs), JSON.stringify(review), JSON.stringify(files)));
+  } catch (err) {
+    // A broken tests block (a Python syntax error, say) is a content problem, not a crash.
+    const line = String(err.message ?? err).trim().split("\n").slice(-2).join(" ");
+    return { total: 0, review: [], failure: { test: "(the tests themselves)", kind: "broken", question: line } };
+  }
+};
 /** Outputs match when they agree line by line, ignoring trailing spaces and blank edges. */
 const same = (a, b) => String(a).trim().split("\n").map((l) => l.trimEnd()).join("\n") === String(b).trim().split("\n").map((l) => l.trimEnd()).join("\n");
 const run = (code, inputs, files = {}) => JSON.parse(py.globals.get("run_json")(code, JSON.stringify(inputs), JSON.stringify(files)));

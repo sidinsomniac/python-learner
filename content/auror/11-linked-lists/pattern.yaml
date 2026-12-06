@@ -1,0 +1,4 @@
+title: Linked Lists
+icon: "🔗"
+order: 11
+blurb: No indexes, only "next". Most answers are about keeping the right pointers - and a dummy node at the front saves a lot of special cases.

@@ -1,0 +1,25 @@
+id: y4-l04
+year: 4
+order: 6
+number: 4
+title: JSON Payloads
+location: The champions' tent
+concepts: [json.loads, json.dumps, nested data, validating a payload, dataclasses from JSON, round trips]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "The champions' tent smells of dragon smoke and liniment. A pile of Owl Post payloads - the official First Task scores - sits on a trestle table, some of them visibly *wrong*."
+  - who: cedric
+    line: "(holding one up) This one says my score is `\"thirty-eight\"`. In words. And this one hasn't got a score at all."
+  - who: krum
+    line: "(not looking up from his own pile) Mine are all correct. (a pause) That is what worries me."
+  - who: fleur
+    line: "Every payload has the same little field at the bottom. `client`. The version of the library that sent it. I did not think anyone would read it."
+  - who: ashwood
+    line: "JSON is just text, {name} - text that promises to be data. Your job is to make it keep that promise, and to say exactly which promises it broke."
+clue: "Every corrupted payload was signed by client library version **`owlpost 2.3-cs`**. The official release is plain `2.3`."
+outro:
+  - who: krum
+    line: "(reading over your shoulder, then, carefully) C.S. Is not a version number. Is initials."
+  - who: cedric
+    line: "(quietly) Corvin Sallow. He gave every student that library himself. He was so *nice* about it."

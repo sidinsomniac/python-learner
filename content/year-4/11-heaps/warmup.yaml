@@ -1,0 +1,46 @@
+tier: warmup
+type: practice
+title: The Three Fastest Brooms
+task: |
+  Krum's practice log is a list of `(broom, seconds)` lap times. Write
+  `fastest_three(laps)`: the brooms of the three **fastest** laps, fastest
+  first. Equal times go alphabetically. With fewer than three laps, give them
+  all.
+
+  ```python
+  fastest_three([("Nimbus", 47), ("Firebolt", 41), ("Comet", 58), ("Cleansweep", 47)])
+  # -> ['Firebolt', 'Cleansweep', 'Nimbus']
+  ```
+starter: |
+  import heapq
+
+
+  def fastest_three(laps):
+      return [broom for broom, seconds in laps[:3]]
+tests: |
+  def test_example():
+      fn = student_function("fastest_three")
+      got = call(fn, [("Nimbus", 47), ("Firebolt", 41), ("Comet", 58), ("Cleansweep", 47)])
+      check(got == ["Firebolt", "Cleansweep", "Nimbus"], f"You gave {got!r}. Fastest means the fewest seconds; equal times go alphabetically.")
+
+  def test_edges():
+      fn = student_function("fastest_three")
+      check(call(fn, []) == [], "No laps, no brooms.")
+      check(call(fn, [("Comet", 60), ("Nimbus", 50)]) == ["Nimbus", "Comet"], "Two laps: both, fastest first.")
+      check(call(fn, [("A", 5), ("A", 4), ("B", 9), ("C", 1)]) == ["C", "A", "A"], "A broom can appear twice if it flew two of the fastest laps.")
+hints:
+  nudge: You want the three smallest by time, with the name breaking ties. heapq has a function for "the n smallest".
+  question: If each lap became a (seconds, broom) tuple, how would tuples compare, and would that handle the ties for you?
+  pseudocode: |
+    turn each lap into (seconds, broom)
+    take the three smallest of those
+    give back just the brooms, in that order
+  flaw: If ties come out in the wrong order, your key only looks at the seconds - let the name break ties too.
+  analogous: |
+    ```python
+    import heapq
+
+    def two_youngest(students):
+        pairs = [(age, name) for name, age in students]
+        return [name for age, name in heapq.nsmallest(2, pairs)]
+    ```

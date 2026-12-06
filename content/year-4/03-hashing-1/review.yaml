@@ -1,0 +1,35 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: list-key
+  type: choice
+  q: "`seen[[1, 2]] = True` raises TypeError. Why?"
+  options: ["Dict keys must be strings", "Lists can change, so they aren't hashable - use a tuple", "Nested brackets are a syntax error"]
+  answer: 1
+  why: A key's hash must never change. Tuples can't change, so (1, 2) works where [1, 2] can't.
+- id: defaultdict-group
+  type: predict
+  code: |
+    from collections import defaultdict
+
+    g = defaultdict(list)
+    for w in ["owl", "wol", "cat", "low"]:
+        g["".join(sorted(w))].append(w)
+    print(list(g.values()))
+  why: Sorted letters are the same for every anagram, so they make a perfect grouping key.
+- id: window-drop
+  type: bug
+  code: |
+    def recent(items, k):
+        window = set()
+        for i, x in enumerate(items):
+            if x in window:
+                return x
+            window.add(x)
+            if i >= k:
+                window.discard(items[i])
+        return None
+
+    print(recent(["a", "b", "c", "a"], 2))
+  buggyLine: 8
+  fix: "                window.discard(items[i - k])"
+  expected: "None"
+  why: The item that falls out of the window is the one k places back, not the one just added.

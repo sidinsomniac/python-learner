@@ -187,7 +187,8 @@ function Checkpoint({ spec }: { spec: CheckpointSpec }) {
 
 /** The files lying on the desk (the spell's working folder), shown so the learner can read them. */
 export function DeskFilesPanel({ files }: { files: DeskFiles }) {
-  const names = Object.keys(files);
+  // Dot-files (like the Owl Post service's routes) are machinery, not desk papers.
+  const names = Object.keys(files).filter((n) => !n.startsWith("."));
   if (names.length === 0) return null;
   return (
     <details className="desk-files" data-testid="desk-files">

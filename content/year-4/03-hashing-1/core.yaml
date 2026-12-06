@@ -1,0 +1,75 @@
+tier: core
+type: practice
+title: Judge Five's Double Entries
+twist: scale - 20,000 marks, and you may only remember a window of them
+task: |
+  Each entry in a judge's log is a mark id. A **double entry** is the same
+  mark id appearing twice with **at most `k` entries between their
+  positions** (positions `i < j` with `j - i <= k`).
+
+  Write `first_double(log, k)`: return `(i, j)` for the double entry whose
+  second copy `j` comes **earliest**, or `None` if there isn't one.
+
+  ```python
+  first_double(["c7", "f6", "c7", "k9"], 2)
+  # -> (0, 2)
+  first_double(["c7", "f6", "k9", "c7"], 2)
+  # -> None   (3 positions apart)
+  ```
+
+  Judge Five's log has 20,000 entries and `k` can be 5,000. Checking every
+  pair is far too slow.
+starter: |
+  def first_double(log, k):
+      for j in range(len(log)):
+          for i in range(max(0, j - k), j):
+              if log[i] == log[j]:
+                  return (i, j)
+      return None
+tests: |
+  import random
+
+  def test_examples():
+      fn = student_function("first_double")
+      check(call(fn, ["c7", "f6", "c7", "k9"], 2) == (0, 2), "c7 at 0 and at 2 are 2 apart, so it's a double entry.")
+      check(call(fn, ["c7", "f6", "k9", "c7"], 2) is None, "c7 at 0 and at 3 are 3 apart - more than k = 2.")
+
+  def test_tricky():
+      fn = student_function("first_double")
+      got = call(fn, ["a", "b", "a", "b", "b"], 1)
+      check(got == (3, 4), f"With k = 1 you gave {got!r}. Only neighbours count - which pair is that?")
+      got = call(fn, ["x", "y", "x", "y"], 3)
+      check(got == (0, 2), f"You gave {got!r}. The pair whose SECOND copy comes earliest wins.")
+      check(call(fn, ["a", "a"], 0) is None, "With k = 0, nothing can be a double entry.")
+      check(call(fn, [], 4) is None, "An empty log has no doubles.")
+      got = call(fn, ["a", "b", "a", "a"], 2)
+      check(got == (0, 2), f"You gave {got!r}. Which i pairs with j = 2?")
+
+  def test_judge_five():
+      fn = student_function("first_double")
+      rng = random.Random(4)
+      log = [f"m{i}" for i in range(20000)]
+      log[19990] = log[15000]
+      got = timed(fn, log, 5000, limit=1.5, question="Correct, but slow for k = 5,000. Instead of looking back over k entries every time, what could you keep - and keep small?")
+      check(got == (15000, 19990), f"For Judge Five's log you gave {got!r}.")
+      check(call(fn, log, 4989) is None, "With k = 4,989 those two copies are just too far apart.")
+hints:
+  nudge: As you walk the log, only the last k entries can pair with the current one. Remember just those.
+  question: When you move on to position j, which entry falls out of reach - and how do you know where its earlier copy was?
+  pseudocode: |
+    last_seen = an empty dict from mark id to its latest position
+    for each position j and mark:
+        if the mark was seen, and j minus where it was last seen is at most k: give back that pair
+        remember j as the mark's latest position
+    give back None
+  flaw: If ["a", "b", "a", "a"] with k = 2 gives (2, 3), you returned the closest pair, not the one whose second copy comes first.
+  analogous: |
+    ```python
+    def quick_return(visits, gap):
+        last = {}
+        for t, guest in enumerate(visits):
+            if guest in last and t - last[guest] <= gap:
+                return guest
+            last[guest] = t
+        return None
+    ```

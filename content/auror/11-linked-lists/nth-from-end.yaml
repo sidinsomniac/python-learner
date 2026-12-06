@@ -1,0 +1,91 @@
+title: Cut the Nth From the End
+leetcodeLike: Remove Nth Node From End of List
+requires: y4-l10
+order: 2
+complexity:
+  q: How many passes along the chain does the two-pointer method need?
+  options: ["One", "Two - one to count, one to cut", "n"]
+  answer: 0
+  why: Start one pointer n steps ahead; when it reaches the end, the other is just before the node to cut. Counting first also works, but takes two passes.
+task: |
+  Write `cut_from_end(head, n)`: remove the `n`-th node **from the end**
+  (`n = 1` is the last node) and return the head of the shortened chain.
+  `n` is always between 1 and the length. Try to walk the chain only **once**.
+
+  ```python
+  cut_from_end(chain(1, 2, 3, 4, 5), 2)   # values 1, 2, 3, 5
+  cut_from_end(chain(7), 1)               # None
+  ```
+starter: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+
+  def cut_from_end(head, n):
+      return head
+tests: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+  def chain(*values):
+      head = None
+      for v in reversed(values):
+          head = Node(v, head)
+      return head
+
+  def values(head, limit=5000):
+      out = []
+      while head is not None and len(out) < limit:
+          out.append(head.value)
+          head = head.next
+      return out
+
+  def nodes(head, limit=5000):
+      out = []
+      while head is not None and len(out) < limit:
+          out.append(head)
+          head = head.next
+      return out
+
+  def test_examples():
+      fn = student_function("cut_from_end")
+      check(values(call(fn, chain(1, 2, 3, 4, 5), 2)) == [1, 2, 3, 5], "The 2nd from the end of 1..5 is 4.")
+      check(call(fn, chain(7), 1) is None, "Cutting the only node leaves nothing.")
+
+  def test_ends():
+      fn = student_function("cut_from_end")
+      head = chain(1, 2, 3)
+      second = head.next
+      got = call(fn, head, 3)
+      check(got is second and values(got) == [2, 3], "Cutting the first node (n = length) makes the second node the new head.")
+      check(values(call(fn, chain(1, 2, 3), 1)) == [1, 2], "n = 1 cuts the last node.")
+
+  def test_long():
+      fn = student_function("cut_from_end")
+      got = call(fn, chain(*range(800)), 300)
+      check(values(got) == [v for v in range(800) if v != 500], "In a chain of 800, the 300th from the end holds 500.")
+
+hints:
+  nudge: Two pointers, n nodes apart, walking together. When the front one falls off the end, where is the back one?
+  question: How does a dummy node in front of the head make "cut the first node" the same as every other case?
+  pseudocode: |
+    a dummy node points at the head; both pointers start at the dummy
+    move front n steps ahead
+    while front.next exists: move both one step
+    back.next is the node to cut: skip over it
+    give back dummy.next
+  flaw: If cutting the first node crashes or does nothing, start both pointers at a dummy in front of the head.
+  analogous: |
+    ```python
+    def kth_from_end(head, k):
+        lead = trail = head
+        for _ in range(k):
+            lead = lead.next
+        while lead:
+            lead, trail = lead.next, trail.next
+        return trail.value
+    ```

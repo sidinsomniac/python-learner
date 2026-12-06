@@ -46,6 +46,22 @@ def _reset_desk(files=None):
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(text)
     os.chdir(DESK)
+    _owl_reset()
+    _reset_logging()
+
+
+def _reset_logging():
+    """Forget every logging handler and level from earlier runs (Year 4 on)."""
+    import logging
+
+    logging.root.handlers.clear()
+    logging.root.setLevel(logging.WARNING)
+    for logger in list(logging.root.manager.loggerDict.values()):
+        if isinstance(logger, logging.Logger):
+            logger.handlers.clear()
+            logger.setLevel(logging.NOTSET)
+            logger.propagate = True
+            logger.disabled = False
 
 
 def write_files(files):
@@ -64,6 +80,190 @@ def read_file(name):
         return None
     with open(path, encoding="utf-8") as handle:
         return handle.read()
+
+
+# --------------------------------------------------------------------------
+# owl_post - the Ministry's Owl Post service, faked (Year 4 on).
+# A deterministic stand-in for an HTTP client, so HTTP lessons can be graded
+# in the browser with no network. The service's routes live on the desk in a
+# hidden file, OWL_ROUTES_FILE, so every run and test starts from a fresh
+# service; tests can swap them with owl_routes(). Time is fake too:
+# owl_post.sleep() moves the owl clock on instantly.
+#
+# A route is "METHOD /path" (or just "/path" for GET) mapped to a response
+# spec - {"status": 200, "json": ..., "text": ..., "headers": {...}} - or a
+# list of specs served in turn (the last one repeats), or (in tests) a
+# function taking the Request and returning a spec.
+# --------------------------------------------------------------------------
+
+OWL_ROUTES_FILE = ".owlpost.json"
+OWL_BASE = "https://owlpost.ministry"
+
+
+class OwlPostError(Exception):
+    """Raised by Response.raise_for_status() for a 4xx or 5xx answer."""
+
+    def __init__(self, message, response=None):
+        super().__init__(message)
+        self.response = response
+
+
+class Request:
+    def __init__(self, method, path, params, headers, body, at):
+        self.method = method
+        self.path = path
+        self.params = params
+        self.headers = headers
+        self.json = body
+        self.at = at
+
+    def as_dict(self):
+        return {"method": self.method, "path": self.path, "params": dict(self.params), "headers": dict(self.headers), "json": self.json, "at": self.at}
+
+    def __repr__(self):
+        return f"<Request {self.method} {self.path}>"
+
+
+class Response:
+    def __init__(self, status_code=200, body=None, text=None, headers=None, url=""):
+        self.status_code = status_code
+        self.headers = {str(k).lower(): str(v) for k, v in (headers or {}).items()}
+        self._body = body
+        self.text = text if text is not None else ("" if body is None else json.dumps(body))
+        self.url = url
+
+    @property
+    def ok(self):
+        return self.status_code < 400
+
+    def json(self):
+        if self._body is None:
+            try:
+                return json.loads(self.text)
+            except ValueError as exc:
+                raise ValueError(f"The owl brought back something that isn't JSON: {self.text[:40]!r}") from exc
+        return copy.deepcopy(self._body)
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise OwlPostError(f"{self.status_code} for {self.url}", self)
+
+    def __repr__(self):
+        return f"<Response [{self.status_code}]>"
+
+
+class _OwlState:
+    def __init__(self):
+        self.reset({})
+
+    def reset(self, routes):
+        self.routes = {}
+        for key, spec in routes.items():
+            self.routes[_route_key(key)] = spec
+        self.served = {}
+        self.requests = []
+        self.clock = 0.0
+
+
+def _route_key(key):
+    key = key.strip()
+    method, _, path = key.partition(" ") if " " in key else ("GET", "", key)
+    return method.upper(), path
+
+
+_owl = _OwlState()
+
+
+def _owl_reset():
+    """Load the service's routes from the desk (or none at all)."""
+    path = os.path.join(DESK, OWL_ROUTES_FILE)
+    routes = {}
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as handle:
+            routes = json.load(handle)
+    _owl.reset(routes)
+
+
+def _owl_send(method, url, params=None, headers=None, body=None):
+    from urllib.parse import parse_qsl, urlsplit
+
+    parts = urlsplit(url)
+    if parts.scheme and f"{parts.scheme}://{parts.netloc}" != OWL_BASE:
+        raise OwlPostError(f"Owls only fly to {OWL_BASE}, not {parts.scheme}://{parts.netloc}")
+    query = dict(parse_qsl(parts.query))
+    query.update({str(k): str(v) for k, v in (params or {}).items()})
+    request = Request(method, parts.path or "/", query, dict(headers or {}), copy.deepcopy(body), _owl.clock)
+    _owl.requests.append(request)
+    key = (method, request.path)
+    spec = _owl.routes.get(key)
+    if spec is None:
+        return Response(404, {"error": f"No owl knows the way to {method} {request.path}"}, url=url)
+    if callable(spec):
+        spec = spec(request)
+    elif isinstance(spec, list):
+        n = _owl.served.get(key, 0)
+        _owl.served[key] = n + 1
+        spec = spec[min(n, len(spec) - 1)]
+    if isinstance(spec, dict) and "pages" in spec:
+        # {"pages": [[...], [...]], "key": "items"}: ?page=N (from 1) returns one page and a next link.
+        pages = spec["pages"]
+        try:
+            page = int(query.get("page", "1"))
+        except ValueError:
+            return Response(400, {"error": "page must be a whole number"}, url=url)
+        if not 1 <= page <= len(pages):
+            return Response(404, {"error": f"There is no page {page}"}, url=url)
+        out = {spec.get("key", "items"): pages[page - 1], "page": page, "next": page + 1 if page < len(pages) else None}
+        return Response(200, out, url=url)
+    return Response(spec.get("status", 200), spec.get("json"), spec.get("text"), spec.get("headers"), url=url)
+
+
+class _OwlPostModule(types.ModuleType):
+    """What `import owl_post` gives the learner."""
+
+    OwlPostError = OwlPostError
+    Response = Response
+    BASE = OWL_BASE
+
+    @staticmethod
+    def get(url, params=None, headers=None):
+        """Send an owl to fetch something. Returns a Response."""
+        return _owl_send("GET", url, params, headers)
+
+    @staticmethod
+    def post(url, json=None, params=None, headers=None):
+        """Send an owl carrying a JSON body. Returns a Response."""
+        return _owl_send("POST", url, params, headers, json)
+
+    @staticmethod
+    def sleep(seconds):
+        """Wait for the owls (instantly: the owl clock just moves on)."""
+        if seconds < 0:
+            raise ValueError("You can't wait a negative time, even with a Time-Turner.")
+        _owl.clock += seconds
+
+    @staticmethod
+    def now():
+        """The owl clock, in seconds since the service opened."""
+        return _owl.clock
+
+
+sys.modules["owl_post"] = _OwlPostModule("owl_post", "The Ministry's Owl Post service (a practice version).")
+
+
+def owl_routes(routes):
+    """Used by quest tests: replace the service's routes for this test."""
+    _owl.reset(routes)
+
+
+def owl_requests():
+    """Used by quest tests: every request made so far, as dicts (method, path, params, headers, json, at)."""
+    return [r.as_dict() for r in _owl.requests]
+
+
+def owl_clock():
+    """Used by quest tests: how far the owl clock has moved."""
+    return _owl.clock
 
 
 class CheckFailed(Exception):
@@ -163,7 +363,8 @@ def _execute(code, inputs):
     guard = _step_guard() if STEP_LIMIT else None
     try:
         compiled = compile(code, STUDENT_FILE, "exec")
-        with contextlib.redirect_stdout(out):
+        # stderr joins the console too, so log lines (Year 4) are visible.
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             if guard:
                 sys.settrace(guard)
             try:
@@ -256,7 +457,17 @@ def _detect_shadowed_builtin(module):
 
 def _detect_unused_variable(module):
     stored, loaded = {}, set()
+    # Names declared straight in a class body are fields or class attributes
+    # (a dataclass's `score: int`), read later as attributes, not as names.
+    in_class = {
+        id(target)
+        for cls in ast.walk(module) if isinstance(cls, ast.ClassDef)
+        for item in cls.body if isinstance(item, (ast.Assign, ast.AnnAssign))
+        for target in (item.targets if isinstance(item, ast.Assign) else [item.target])
+    }
     for node in ast.walk(module):
+        if id(node) in in_class:
+            continue
         # A loop counter nobody reads (`for i in range(3)`) is normal.
         if isinstance(node, (ast.For, ast.comprehension)):
             loaded.update(n.id for n in ast.walk(node.target) if isinstance(n, ast.Name))
@@ -303,6 +514,17 @@ def student_function(name, inputs=()):
         f"I can't find a spell called `{name}`. Did you define it with `def {name}(...)`, spelled exactly like that?",
     )
     return fn
+
+
+def student_class(name, inputs=()):
+    """Run the learner's code and return the class they defined (Year 4 on)."""
+    result = run_student(inputs)
+    cls = result.ns.get(name)
+    check(
+        isinstance(cls, type),
+        f"I can't find a class called `{name}`. Did you define it with `class {name}:`, spelled exactly like that?",
+    )
+    return cls
 
 
 _last_printed = ""
@@ -398,6 +620,7 @@ TEST_HELPERS = {
     "check": check,
     "run_student": run_student,
     "student_function": student_function,
+    "student_class": student_class,
     "call": call,
     "printed": printed,
     "raised": raised,
@@ -411,6 +634,10 @@ TEST_HELPERS = {
     "timed": timed,
     "write_files": write_files,
     "read_file": read_file,
+    "owl_routes": owl_routes,
+    "owl_requests": owl_requests,
+    "owl_clock": owl_clock,
+    "Request": Request,
     "ast": ast,
 }
 
@@ -637,6 +864,31 @@ def _rv_shadow(module):
         return flaw["line"], "You named a variable after a built-in spell on line {line}. Reckless."
 
 
+def _rv_mutable_class_attribute(module):
+    for node in ast.walk(module):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        for item in node.body:
+            value = item.value if isinstance(item, (ast.Assign, ast.AnnAssign)) else None
+            if isinstance(value, (ast.List, ast.Dict, ast.Set)):
+                return item.lineno, "A list or dict written straight into the class body, line {line}. Every object of the class shares that ONE container. Give each object its own, in `__init__` (or `field(default_factory=...)`)."
+
+
+def _rv_print_for_logging(module):
+    has_logger = any(
+        (isinstance(n, ast.Import) and any(a.name == "logging" for a in n.names))
+        or (isinstance(n, ast.ImportFrom) and n.module == "logging")
+        for n in ast.walk(module)
+    )
+    if not has_logger:
+        return None
+    for fn in ast.walk(module):
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for node in ast.walk(fn):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
+                    return node.lineno, "`print` inside a service function on line {line}, when you have a perfectly good logger. Prints vanish; logs are kept, levelled and searchable."
+
+
 REVIEW_RULES = {
     "unused-variable": _rv_unused,
     "shadowed-builtin": _rv_shadow,
@@ -656,6 +908,8 @@ REVIEW_RULES = {
     "open-without-with": _rv_open_without_with,
     "lambda-assign": _rv_lambda_assign,
     "needless-lambda": _rv_needless_lambda,
+    "mutable-class-attribute": _rv_mutable_class_attribute,
+    "print-for-logging": _rv_print_for_logging,
 }
 
 
@@ -776,7 +1030,8 @@ def trace_json(code, inputs_json, files_json="{}", max_steps=1500):
     truncated = False
     try:
         compiled = compile(code, STUDENT_FILE, "exec")
-        with contextlib.redirect_stdout(out):
+        # stderr joins the console too, so log lines (Year 4) are visible.
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             sys.settrace(tracer)
             try:
                 exec(compiled, namespace)

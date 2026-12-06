@@ -1,0 +1,93 @@
+tier: core
+type: practice
+title: The Route the Owls Should Take
+twist: edge case - the start is the goal, missing towers, and returning the route itself
+task: |
+  Write `shortest_route(routes, start, goal)`: a list of towers from `start`
+  to `goal` (both included) using the **fewest hops**, or `None` if there's
+  no way. If several routes are equally short, any of them is fine.
+
+  ```python
+  routes = {
+      "Hogwarts": ["Hogsmeade", "Forest"],
+      "Hogsmeade": ["R9", "Leeds"],
+      "Forest": ["Leeds"],
+      "R9": ["Leeds"],
+      "Leeds": ["Ministry"],
+  }
+  shortest_route(routes, "Hogwarts", "Ministry")
+  # -> ['Hogwarts', 'Hogsmeade', 'Leeds', 'Ministry']   (3 hops)
+  ```
+
+  Then write `extra_hops(routes, start, goal, taken)`: how many **more** hops
+  the route actually `taken` (a list of towers) used than the shortest one.
+  If there's no route at all, raise `ValueError`.
+starter: |
+  from collections import deque
+
+
+  def shortest_route(routes, start, goal):
+      route = [start]
+      while route[-1] != goal:
+          route.append(routes[route[-1]][0])
+      return route
+
+
+  def extra_hops(routes, start, goal, taken):
+      return 0
+tests: |
+  ROUTES = {
+      "Hogwarts": ["Hogsmeade", "Forest"],
+      "Hogsmeade": ["R9", "Leeds"],
+      "Forest": ["Leeds"],
+      "R9": ["Leeds"],
+      "Leeds": ["Ministry"],
+  }
+
+  def valid(routes, route, start, goal):
+      return route[0] == start and route[-1] == goal and all(b in routes.get(a, []) for a, b in zip(route, route[1:]))
+
+  def test_example():
+      fn = student_function("shortest_route")
+      got = call(fn, ROUTES, "Hogwarts", "Ministry")
+      check(isinstance(got, list) and valid(ROUTES, got, "Hogwarts", "Ministry"), f"You gave {got!r}. It should start at Hogwarts, end at the Ministry, and follow real routes.")
+      check(len(got) == 4, f"Your route has {len(got) - 1} hops; the shortest has 3. Does your search explore one ring at a time?")
+
+  def test_edges():
+      fn = student_function("shortest_route")
+      check(call(fn, ROUTES, "Leeds", "Leeds") == ["Leeds"], "From a tower to itself, the route is just that tower.")
+      check(call(fn, ROUTES, "Ministry", "Hogwarts") is None, "No route back from the Ministry: None. (The Ministry isn't even a key.)")
+      check(call(fn, {"A": ["B"], "B": ["A"]}, "A", "C") is None, "A loop that never reaches C gives None - and must stop.")
+      big = {i: [i + 1, i + 2] for i in range(3000)}
+      got = call(fn, big, 0, 2999)
+      check(got is not None and len(got) - 1 == 1500 and valid(big, got, 0, 2999), "On a long chain, the shortest route uses the 2-steps as often as possible.")
+
+  def test_extra_hops():
+      fn = student_function("extra_hops")
+      taken = ["Hogwarts", "Hogsmeade", "R9", "Leeds", "Ministry"]
+      got = call(fn, ROUTES, "Hogwarts", "Ministry", taken)
+      check(got == 1, f"The owls took 4 hops; the shortest is 3. You gave {got!r}.")
+      check(call(fn, ROUTES, "Hogwarts", "Ministry", ["Hogwarts", "Forest", "Leeds", "Ministry"]) == 0, "A shortest route has no extra hops.")
+      kind, _ = raised(fn, ROUTES, "Ministry", "Hogwarts", ["Ministry", "Hogwarts"])
+      check(kind == "ValueError", f"With no route at all, extra_hops should raise ValueError, not {kind}.")
+hints:
+  nudge: Breadth-first search finds the fewest hops. To give back the route, remember where you reached each tower from.
+  question: Once you reach the goal, how do you walk back to the start using the towers you came from - and in which order does that give you the route?
+  pseudocode: |
+    came_from: a dict saying the start came from nowhere (None); queue: a deque with the start
+    while the queue isn't empty:
+        tower = take from the front; if it's the goal, stop
+        for each next tower not in came_from: came_from[next] = tower, and queue it
+    if the goal was never reached: None
+    walk back from the goal through came_from, then reverse
+    extra_hops: the shortest route (ValueError if None); give back (length of taken minus 1) minus (its length minus 1)
+  flaw: If your route is right but sometimes longer than needed, you may be using a stack (pop from the end) instead of a queue.
+  analogous: |
+    ```python
+    def path_back(parent, end):
+        trail = []
+        while end is not None:
+            trail.append(end)
+            end = parent[end]
+        return trail[::-1]
+    ```

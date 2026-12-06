@@ -1,0 +1,25 @@
+id: y4-l02
+year: 4
+order: 2
+number: 2
+title: Dataclasses, Enums and Type Hints
+location: The Hogwarts kitchens
+concepts: ["@dataclass", "field(default_factory=...)", frozen, order, Enum, type hints, Optional]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: hermione
+    line: "(handing you a badge that says S.P.E.W.) The Society for the Promotion of Elfish Welfare. Did you know house-elves run the Owl Post servers? Night and day. Unpaid."
+  - who: ron
+    line: "(reading the badge) *Spew*?"
+  - who: hermione
+    line: "(ignoring him) Winky keeps their shift rota on scraps of parchment. If we can write it down properly - typed, checked - nobody can say the elves don't work."
+  - who: winky
+    line: "(not meeting anyone's eyes, twisting her tea towel) Winky is not complaining, miss. Winky is only... writing down the rooms. Some rooms Winky is not allowed in."
+  - who: ashwood
+    line: "Last lesson you wrote `__init__`, `__repr__` and `__eq__` by hand. Python can write them for you, {name}. What would you want a 'record' class to do without being asked?"
+clue: "The rota has a room that no elf is ever allowed to enter - **R9** - and only one key-holder: **C. Sallow**."
+outro:
+  - who: winky
+    line: "(very small) R9 is humming at night, miss. Like owls. Many owls. But no owls go in."
+  - who: hermione
+    line: "(writing it down, carefully, then underlining it twice) Thank you, Winky. That's... really very important."

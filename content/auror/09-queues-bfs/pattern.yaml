@@ -1,0 +1,4 @@
+title: Queues and BFS
+icon: "🌊"
+order: 9
+blurb: When the question is "the fewest steps", explore one ring at a time with a queue - even when the "map" is made of states, not squares.

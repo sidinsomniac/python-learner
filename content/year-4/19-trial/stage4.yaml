@@ -1,0 +1,88 @@
+tier: stage
+type: practice
+title: "Stage 4: The Report"
+twist: combination - BFS from the Cup, a heap to rank, and the truth about the Cup
+files:
+  .owlpost.json: |
+    {"/cup": {"json": {"name": "Triwizard Cup", "type": "portkey", "destination": "an old churchyard, far north"}}}
+task: |
+  Write `cup_report(maze, entrances)`:
+
+  - `maze` is a list of strings: `#` hedge, `.` path, `C` the Cup (exactly
+    one).
+  - `entrances` is a dict: champion → `(row, col)` of their entrance.
+  - Count each champion's steps from their entrance to the Cup (up, down,
+    left, right; hedges block).
+  - Fetch the Cup's record from `/cup` with `owl_post`.
+
+  Return the report as a list of lines:
+
+  1. one line per champion who can reach the Cup, nearest first (ties
+     alphabetical), numbered: `"1. Cedric - 6 steps"`, using a **heap**;
+  2. then each champion who can't reach it, alphabetically:
+     `"Krum - no way through"`;
+  3. then, if the Cup's `type` is `"portkey"`:
+     `"DANGER: the Cup is a Portkey to <destination>. Nobody touches it."`,
+     otherwise `"The Cup is safe."`
+
+  ```python
+  maze = ["#######",
+          "#..C..#",
+          "#.###.#",
+          "#.....#"]
+  cup_report(maze, {"Cedric": (3, 1), "Fleur": (3, 5), "Krum": (2, 3)})
+  # -> ['1. Cedric - 4 steps', '2. Fleur - 4 steps', 'Krum - no way through',
+  #     'DANGER: the Cup is a Portkey to an old churchyard, far north. Nobody touches it.']
+  ```
+starter: |
+  import heapq
+  from collections import deque
+  import owl_post
+
+
+  def cup_report(maze, entrances):
+      return []
+tests: |
+  MAZE = ["#######", "#..C..#", "#.###.#", "#.....#"]
+
+  def test_example():
+      fn = student_function("cup_report")
+      got = call(fn, MAZE, {"Cedric": (3, 1), "Fleur": (3, 5), "Krum": (2, 3)})
+      want = ["1. Cedric - 4 steps", "2. Fleur - 4 steps", "Krum - no way through", "DANGER: the Cup is a Portkey to an old churchyard, far north. Nobody touches it."]
+      check(got == want, f"You gave {got!r}.")
+      check(calls("heappush") or calls("heapify") or calls("nsmallest"), "Rank the champions with a heap.")
+
+  def test_safe_cup_and_order():
+      fn = student_function("cup_report")
+      owl_routes({"/cup": {"json": {"name": "Triwizard Cup", "type": "trophy"}}})
+      maze = ["C....", ".###.", "....."]
+      got = call(fn, maze, {"Fleur": (2, 4), "Cedric": (0, 1), "Krum": (2, 0), "Harry": (1, 2)})
+      want = ["1. Cedric - 1 steps", "2. Krum - 2 steps", "3. Fleur - 6 steps", "Harry - no way through", "The Cup is safe."]
+      check(got == want, f"You gave {got!r}. (Harry's entrance is inside a hedge, so there's no way through.)")
+      check(any(r["path"] == "/cup" for r in owl_requests()), "Fetch the Cup's record from /cup.")
+
+  def test_nobody():
+      fn = student_function("cup_report")
+      owl_routes({"/cup": {"json": {"type": "trophy"}}})
+      got = call(fn, ["C#."], {"Krum": (0, 2)})
+      check(got == ["Krum - no way through", "The Cup is safe."], f"You gave {got!r}.")
+      check(call(fn, ["C"], {}) == ["The Cup is safe."], "With no champions, the report is just the Cup's line.")
+hints:
+  nudge: Search once, outwards from the Cup - then every champion's distance is just a look-up.
+  question: Why is one search from the Cup better than one search per champion - and what goes into the heap so ties come out alphabetically?
+  pseudocode: |
+    find the Cup; BFS from it over squares that aren't hedges, recording steps
+    heap = (steps, name) for each champion whose entrance was reached
+    pop them in order, numbering from 1
+    then the unreached champions, sorted, "- no way through"
+    fetch /cup; add the danger line if its type is portkey, otherwise the safe line
+  flaw: If a champion standing in a hedge is ranked, check you only count entrances that the search actually reached.
+  analogous: |
+    ```python
+    import heapq
+
+    def podium(times):
+        heap = [(t, name) for name, t in times.items()]
+        heapq.heapify(heap)
+        return [heapq.heappop(heap)[1] for _ in range(min(3, len(heap)))]
+    ```

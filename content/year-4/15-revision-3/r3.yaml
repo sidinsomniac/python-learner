@@ -1,0 +1,56 @@
+tier: review
+type: practice
+title: The Best Marks in the Chain
+task: |
+  The relay records arrive as a linked list of nodes, each with a `value`
+  `(score, champion)` and a `next`. Write `top_marks(head, k)`: the `k`
+  highest scores' champions, highest first; equal scores go alphabetically
+  by champion. Walk the chain once.
+
+  ```python
+  # chain: (7, "Cedric") -> (9, "Krum") -> (9, "Fleur") -> (4, "Harry")
+  top_marks(head, 2)   # -> ['Fleur', 'Krum']
+  ```
+starter: |
+  import heapq
+
+
+  def top_marks(head, k):
+      return []
+tests: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+  def chain(*values):
+      head = None
+      for v in reversed(values):
+          head = Node(v, head)
+      return head
+
+  def test_example():
+      fn = student_function("top_marks")
+      head = chain((7, "Cedric"), (9, "Krum"), (9, "Fleur"), (4, "Harry"))
+      got = call(fn, head, 2)
+      check(got == ["Fleur", "Krum"], f"You gave {got!r}. Highest first; ties alphabetical.")
+
+  def test_edges():
+      fn = student_function("top_marks")
+      check(call(fn, None, 3) == [], "An empty chain has no marks.")
+      check(call(fn, chain((5, "A")), 3) == ["A"], "Fewer marks than k: give them all.")
+      check(call(fn, chain((1, "z"), (1, "a"), (2, "m")), 3) == ["m", "a", "z"], "2 first, then the two 1s alphabetically.")
+hints:
+  nudge: Walk the chain collecting marks, then take the k best with a key that puts the biggest score first and the name second.
+  question: What key makes "highest score, then A to Z" the smallest - so nsmallest can do the work?
+  pseudocode: |
+    marks = every node's value, walking from the head
+    best = the k smallest by (negative score, champion)
+    give back their champions
+  flaw: If ties come out Z to A, you reversed the whole order - negate only the score.
+  analogous: |
+    ```python
+    import heapq
+    pairs = [(3, "b"), (3, "a"), (5, "c")]
+    print(heapq.nsmallest(2, pairs, key=lambda p: (-p[0], p[1])))
+    ```

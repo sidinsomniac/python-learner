@@ -1,0 +1,26 @@
+id: y4-l03a
+year: 4
+order: 3
+number: 3
+part: { n: 1, of: 2 }
+title: "★ Hashing Patterns"
+location: The judges' table, after the First Task
+concepts: [hashable keys, tuples as keys, defaultdict(list), two-way mappings, a set inside a sliding window]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "The First Task is over. Somewhere a dragon is sulking. Five judges, five sets of marks, and Sallow's Owl Post feed scrolling them onto a great board in the Great Hall."
+  - who: cedric
+    line: "(still smelling faintly of scorched robes) I'm not complaining. I'm really not. It's just - Judge Five gave me a four. Then, two seconds later, a three."
+  - who: fleur
+    line: "(drily) Me also. A six, then a five. Krum - nine, once. Only once."
+  - who: draco
+    line: "(passing, not stopping) My father says the Ministry's judging is *flawless*. (a beat) He said it twice. Like he was convincing himself."
+  - who: ashwood
+    line: "A thousand marks, and the question is always 'have I seen this before?'. You already reach for a dict, {name}. Today: what can be a key, and how to keep only what you need in memory."
+clue: "Judge 5 (a Ministry seat) entered **every Hogwarts and Beauxbatons mark twice, within seconds** - and the second copy is always lower."
+outro:
+  - who: cedric
+    line: "(quietly) So it wasn't my dragon. Huh. (He doesn't look as relieved as he expected.)"
+  - who: fleur
+    line: "Two copies, and the board shows only the second. Someone chooses which copy we see."

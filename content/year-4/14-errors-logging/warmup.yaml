@@ -1,0 +1,54 @@
+tier: warmup
+type: practice
+title: A Proper Score Error
+task: |
+  Write an exception class `ScoreError` and a function
+  `check_score(champion, score)`:
+
+  - `ScoreError(champion, score)` is an `Exception` whose message is exactly
+    `invalid score <score, as repr> for <champion>`, and which keeps
+    `champion` and `score` as attributes.
+  - `check_score` returns the score if it's a whole number from 0 to 10
+    (an `int`, not a `bool`); otherwise it raises `ScoreError`.
+
+  ```python
+  check_score("Krum", 9)        # -> 9
+  check_score("Cedric", 11)     # raises ScoreError: invalid score 11 for Cedric
+  check_score("Fleur", "8")     # raises ScoreError: invalid score '8' for Fleur
+  ```
+starter: |
+  def check_score(champion, score):
+      if score > 10:
+          raise ValueError("bad score")
+      return score
+tests: |
+  def test_good():
+      fn = student_function("check_score")
+      check(call(fn, "Krum", 9) == 9 and call(fn, "Krum", 0) == 0 and call(fn, "Krum", 10) == 10, "0, 9 and 10 are all valid scores.")
+
+  def test_error_class():
+      ScoreError = student_class("ScoreError")
+      check(issubclass(ScoreError, Exception), "ScoreError should inherit from Exception.")
+      err = call(ScoreError, "Cedric", 11)
+      check(str(err) == "invalid score 11 for Cedric", f"str(ScoreError('Cedric', 11)) is {str(err)!r}.")
+      check(err.champion == "Cedric" and err.score == 11, "Keep champion and score as attributes on the error.")
+
+  def test_raises():
+      fn = student_function("check_score")
+      for champion, score, msg in [("Cedric", 11, "invalid score 11 for Cedric"), ("Fleur", "8", "invalid score '8' for Fleur"), ("Krum", True, "invalid score True for Krum"), ("Harry", -1, "invalid score -1 for Harry")]:
+          kind, message = raised(fn, champion, score)
+          check(kind == "ScoreError" and message == msg, f"check_score({champion!r}, {score!r}) raised {kind}: {message!r}. Expected ScoreError: {msg!r}.")
+hints:
+  nudge: Your exception's __init__ takes the champion and score, builds the message, and hands it to the parent class.
+  question: Why does "8" need checking before you compare it with 0 and 10 - and how do you keep True out?
+  pseudocode: |
+    ScoreError(Exception): __init__(champion, score) builds the message with the score's repr, passes it to super().__init__, and stores both
+    check_score: if score is a bool, or not an int, or outside 0 to 10: raise ScoreError; otherwise give it back
+  flaw: If the message shows 8 instead of '8', use the score's repr (with !r) in the message.
+  analogous: |
+    ```python
+    class NoSuchOwl(Exception):
+        def __init__(self, name):
+            super().__init__(f"no owl called {name!r}")
+            self.name = name
+    ```

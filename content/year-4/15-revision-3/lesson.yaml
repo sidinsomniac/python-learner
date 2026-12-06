@@ -1,0 +1,26 @@
+id: y4-r3
+year: 4
+order: 15
+number: R3
+kind: revision
+title: Revision III - Proof They Can't Call Forged
+location: Professor Moody's office, late at night
+concepts: [heaps, API clients, linked lists, errors and logging]
+exercises: [r1, r2, r3]
+scene:
+  - who: moody
+    line: "(pacing, the wooden leg clunking) I believe you. Dumbledore believes you. The Ministry won't. Sallow's service is their *evidence system*. If his scoreboard says nothing's wrong, nothing's wrong."
+  - who: hermione
+    line: "Then the proof has to come from data the Ministry didn't produce. From our own client. Our own records."
+  - who: ron
+    line: "(surrounded by forwarding logs, ink up to his elbows, very tired) I've been through every relay record since the First Task. Every single one. (a crooked grin) Turns out I'm good at boring."
+  - who: fleur
+    line: "(softly) You are good at not giving up, Ron. It is not the same thing."
+  - who: ashwood
+    line: "Revision, {name}: heaps, clients, chains and errors. Then - an honest scoreboard of our own, running beside his, where everyone can see both."
+clue: "The plan: an **honest scoreboard service** for the third task, run beside Sallow's, where the judges can compare them mark by mark."
+outro:
+  - who: moody
+    line: "(stopping in front of you) Constant vigilance, I always say. Turns out it's mostly *checking your sums*. (a grim smile) Don't tell anyone."
+  - who: ron
+    line: "(asleep on the logs before anyone answers)"

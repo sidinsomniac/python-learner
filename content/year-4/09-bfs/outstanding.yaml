@@ -1,0 +1,73 @@
+tier: outstanding
+type: practice
+title: The Spreading Charm
+twist: combination - BFS from many starting squares at once, on a grid
+task: |
+  A tracking charm is cast from every square marked `C` at once. Each minute
+  it spreads to the squares directly up, down, left and right that aren't
+  walls (`#`). Write `minutes_to_cover(grid)`: how many minutes until every
+  open square (`.`) is covered.
+
+  - If there are no open squares, return `0`.
+  - If some open square can never be reached, return `-1`.
+
+  ```python
+  minutes_to_cover(["C..",
+                    ".#.",
+                    "..C"])
+  # -> 2
+  ```
+
+  The grid is a list of equal-length strings. The castle map can be 100 × 100.
+starter: |
+  from collections import deque
+
+
+  def minutes_to_cover(grid):
+      return 0
+tests: |
+  def test_example():
+      fn = student_function("minutes_to_cover")
+      got = call(fn, ["C..", ".#.", "..C"])
+      check(got == 2, f"You gave {got!r}. Both charms spread at the same time.")
+
+  def test_edges():
+      fn = student_function("minutes_to_cover")
+      check(call(fn, ["C#C"]) == 0, "No open squares: 0 minutes.")
+      check(call(fn, ["C.#."]) == -1, "The last square is walled off: -1.")
+      check(call(fn, ["...", "...", "..."]) == -1, "No charm at all, and open squares to cover: -1.")
+      check(call(fn, ["C....."]) == 5, "One charm at the end of a corridor of 5 squares: 5 minutes.")
+      check(call(fn, ["C...C"]) == 2, "Two charms meeting in the middle: 2 minutes.")
+
+  def test_castle():
+      fn = student_function("minutes_to_cover")
+      grid = ["C" + "." * 99] + ["." * 100 for _ in range(98)] + ["." * 99 + "C"]
+      got = timed(fn, grid, limit=2, question="Correct, but slow on the 100 x 100 castle. Are you running one search per charm? Start them all in one queue.")
+      check(got == 99, f"Charms in opposite corners of a 100 x 100 castle meet after 99 minutes. You gave {got!r}.")
+hints:
+  nudge: Every C is a starting point at minute 0. Put them all in the queue first, then run one breadth-first search.
+  question: How do you know, at the end, whether some open square was never reached - and what was the largest minute you recorded?
+  pseudocode: |
+    queue = every C square at minute 0; covered = those squares
+    count the open squares
+    while the queue isn't empty:
+        take a square and its minute from the front
+        for each neighbour inside the grid that is open and not covered:
+            cover it, note its minute (one more), queue it, and count it as covered
+    if not every open square was covered: -1; otherwise the last minute recorded (0 if none)
+  flaw: If ["C...C"] gives 4, you ran the charms one after another - start them together in a single queue.
+  analogous: |
+    ```python
+    from collections import deque
+
+    def flood_depth(cells, sources):
+        depth = {s: 0 for s in sources}
+        q = deque(sources)
+        while q:
+            here = q.popleft()
+            for there in cells.get(here, []):
+                if there not in depth:
+                    depth[there] = depth[here] + 1
+                    q.append(there)
+        return depth
+    ```

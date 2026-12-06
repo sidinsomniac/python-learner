@@ -1,0 +1,26 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: counter-missing
+  type: predict
+  code: |
+    from collections import Counter
+
+    c = Counter("banana")
+    print(c["a"], c["z"])
+    print(c.most_common(1))
+  why: A Counter returns 0 for anything missing, and most_common(1) gives the biggest count as a (item, count) pair.
+- id: tie-key
+  type: complete
+  code: |
+    counts = {"owl": 2, "cat": 3, "bat": 2}
+    ____
+    print(ranked)
+  options: ["ranked = sorted(counts, key=lambda w: (-counts[w], w))", "ranked = sorted(counts, key=lambda w: counts[w])", "ranked = sorted(counts, reverse=True)"]
+  answer: 0
+  expected: "['cat', 'bat', 'owl']"
+  why: The negative count puts the most common first; the word breaks ties alphabetically.
+- id: set-in-speed
+  type: choice
+  q: Why does checking `n - 1 in seats` use a set, not a list?
+  options: ["Sets keep numbers sorted", "A set answers membership in about one step; a list checks every item", "Lists can't hold negative numbers"]
+  answer: 1
+  why: Set membership is O(1) on average; list membership is O(n), which turns the whole algorithm O(n²).

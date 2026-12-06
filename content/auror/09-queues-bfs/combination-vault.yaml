@@ -1,0 +1,69 @@
+title: The Combination Vault
+leetcodeLike: Open the Lock
+requires: y4-l07
+order: 1
+complexity:
+  q: There are 10,000 possible combinations. What bounds the work BFS can do?
+  options: ["O(1)", "O(10,000 × 8): each combination is visited once, with 8 neighbours", "O(10,000²)"]
+  answer: 1
+  why: "Every state enters the queue at most once and has 8 neighbours (4 wheels x 2 directions), so the search is linear in the number of states."
+task: |
+  A Gringotts vault has four wheels, each showing a digit `0`-`9`. One move
+  turns **one** wheel **one** step up or down (`9` wraps to `0` and back). It
+  starts at `"0000"`. Some combinations are **jinxed**: landing on one locks
+  the vault for good.
+
+  Write `fewest_turns(target, jinxed)`: the fewest moves from `"0000"` to
+  `target` without landing on a jinxed combination, or `-1` if it can't be
+  done.
+
+  ```python
+  fewest_turns("0202", ["0201", "0101", "0102", "1212", "2002"])   # -> 6
+  fewest_turns("0009", [])                                         # -> 1
+  ```
+starter: |
+  from collections import deque
+
+
+  def fewest_turns(target, jinxed):
+      return -1
+tests: |
+  def test_examples():
+      fn = student_function("fewest_turns")
+      got = call(fn, "0202", ["0201", "0101", "0102", "1212", "2002"])
+      check(got == 6, f"You gave {got!r}. The jinxed combinations force a longer way round.")
+      check(call(fn, "0009", []) == 1, "Turning the last wheel down from 0 wraps straight to 9: one move.")
+
+  def test_edges():
+      fn = student_function("fewest_turns")
+      check(call(fn, "0000", []) == 0, "Already open: 0 moves.")
+      check(call(fn, "8888", ["0000"]) == -1, "If the start itself is jinxed, nothing can be done.")
+      walls = ["0001", "0009", "0010", "0090", "0100", "0900", "1000", "9000"]
+      check(call(fn, "1234", walls) == -1, "Every first move from 0000 is jinxed, so nothing can be reached: -1.")
+      check(call(fn, "0011", []) == 2, "Two wheels, one turn each: 2 moves.")
+
+  def test_speed():
+      fn = student_function("fewest_turns")
+      got = timed(fn, "9999", ["0999", "9099", "9909", "9990"], limit=3, question="Correct, but slow. Is each combination visited only once?")
+      check(got == 6, f"9999 is usually 4 moves away by wrapping, but its wrapped neighbours are jinxed - you gave {got!r}.")
+hints:
+  nudge: Every combination is a place; its neighbours are the 8 combinations one move away. Now it's an ordinary breadth-first search.
+  question: How do you produce the 8 neighbours of a combination, with 9 wrapping to 0 and 0 to 9?
+  pseudocode: |
+    if "0000" is jinxed: -1
+    BFS from "0000" with a queue of (combination, moves), and a seen set holding the jinxed ones too
+    for each combination taken: if it's the target, give back its moves
+        for each wheel position and each direction (+1, -1): turn that digit with wrap-around (mod 10)
+        queue every neighbour not yet seen
+    nothing left: -1
+  flaw: If it never finishes or is slow, you're re-queueing combinations - add each to seen as you queue it.
+  analogous: |
+    ```python
+    def one_letter_changes(word, letters="ab"):
+        out = []
+        for i in range(len(word)):
+            for ch in letters:
+                if ch != word[i]:
+                    out.append(word[:i] + ch + word[i + 1:])
+        return out
+    ```

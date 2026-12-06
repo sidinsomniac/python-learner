@@ -67,9 +67,9 @@ npm run dev            # copies Pyodide into public/pyodide, then starts Vite
 | `npm run dev` | Development server (Vite). Your save is stored **per address**: `localhost:5173` and `localhost:5174` each keep a separate save. |
 | `npm run build` | Typecheck (`tsc -b`) plus a production build into `dist/` |
 | `npm run typecheck` | TypeScript only |
-| `npm test` | Unit tests (Vitest). **141** pass at the moment, including `src/runtime/harness.test.ts`, which runs the real grader in Pyodide. |
-| `npm run validate-content` | Runs every exercise through real Python (Pyodide in Node). **66 lessons, 201 exercises and 24 Auror cases** pass at the moment. `-- auror` checks only the Auror Academy. Add a lesson id prefix to check only part of the content, e.g. `-- y2-l03`. |
-| `npm run e2e` | Browser tests (Playwright). Builds, then serves on port 4173. Set `CHROMIUM_PATH=/path/to/chromium` to use a Chromium you already have (on a Mac with Chrome: `CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). **49** pass at the moment, 12 of them screenshot tests. Service workers are blocked in e2e (`playwright.config.ts`) except in the `offline` test, so `page.route` still sees every request. |
+| `npm test` | Unit tests (Vitest). **156** pass at the moment, including `src/runtime/harness.test.ts`, which runs the real grader in Pyodide. |
+| `npm run validate-content` | Runs every exercise through real Python (Pyodide in Node). **85 lessons, 259 exercises and 32 Auror cases** pass at the moment. `-- auror` checks only the Auror Academy. Add a lesson id prefix to check only part of the content, e.g. `-- y2-l03`. |
+| `npm run e2e` | Browser tests (Playwright). Builds, then serves on port 4173. Set `CHROMIUM_PATH=/path/to/chromium` to use a Chromium you already have (on a Mac with Chrome: `CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). **55** pass at the moment, 14 of them screenshot tests. Service workers are blocked in e2e (`playwright.config.ts`) except in the `offline` test, so `page.route` still sees every request. |
 | `npm run e2e:update` | Refreshes the screenshot baselines in `e2e/visual.spec.ts-snapshots/` after a **deliberate** visual change. Look at the new PNGs before committing them. Baselines are per platform (`-darwin.png`): on another OS, run this once and commit the new set. The tolerance is tight (100 pixels, colour threshold 0.05), because dark-on-dark changes slip under Playwright's defaults. Backdrops are off through reduced motion; the Python chip and due badge are masked. Shared seeding helpers live in `e2e/helpers.ts`. |
 
 Before every push, run all four: `validate-content`, `test`, `build` and `e2e`.
@@ -130,6 +130,10 @@ src/ui/backdrop/  the living backgrounds, as hand-written Canvas 2D:
 src/runtime/
   harness.py    the Python grader (section 7), the desk of files, the Pensieve tracer
   harness.test.ts  runs harness.py in Pyodide: desk files, call stack, Snape's rules
+src/ui/Header.tsx  two-tier header: the student's banner (house pennant, name + title, XP potion
+                 vial, companions, purse, Python/music/settings) and the nav rail (NAV_GROUPS:
+                 Castle / Practice / Your Trunk, aria-current from useRoute). Below 1260px tabs
+                 stack icon over a short label; the rail scrolls rather than wraps.
 src/ui/         App (routes, year theme variables), MapView (Great Hall), LessonView,
                 Cutscene (story pop-ups), Ambience (weather canvas), Shop, TimeTurner,
                 DuelingClub, Pensieve (line-by-line replay), Settings, ...
@@ -231,6 +235,19 @@ Tests run in order and stop at the first failure.
 - A new rule goes into `review-rules.yaml` in the same commit as its lesson, because the validator rejects a rule that starts at an unknown lesson.
 - plus the Year 1 rules (unused variable, shadowed built-in, `str()` inside an f-string, comparing with `== True`, `range(len(...))`, `x = x + ...`, and others).
 
+**Classes (Year 4 on):** `student_class(name)` returns the learner's class (with a "did you write `class Name:`?" question if it's missing). Make objects and call methods through `call()`, e.g. `c = call(Champion, "Fleur", "Beauxbatons")`, then `call(c.add_score, 7)`, so crashes are reported as the learner's.
+
+**Owl Post, the fake HTTP service (Year 4 on).** `import owl_post` gives:
+- `get(url, params=, headers=)` and `post(url, json=, params=, headers=)`, each returning a `Response`. A `Response` has `status_code`, `headers` (lower-cased keys), `.json()`, `.text`, `.ok` and `raise_for_status()`, which raises `OwlPostError`.
+- `sleep(s)`, which moves a fake clock forward instantly, and `now()`.
+- URLs may be a path (`/champions/cedric`) or `https://owlpost.ministry/...`. Any other host raises.
+- **An exercise sets its service** with a hidden desk file, `.owlpost.json`, in `files:`. It maps `"METHOD /path"` (or just `"/path"` for GET) to:
+  - a spec `{status, json, text, headers}`;
+  - a list of specs, served in turn, with the last one repeating;
+  - or `{pages: [[...], ...], key: "items"}` for `?page=N` pagination with a `next` link.
+- **Tests can replace the routes** with `owl_routes({...})` (values may also be functions of the `Request`). They inspect calls with `owl_requests()` and the clock with `owl_clock()`.
+- The service resets with the desk, before every run, test and Pensieve replay. Dot-files never show in the "On the desk" panel.
+
 ## 8. Content rules the validator enforces, and their traps
 
 **The rules:**
@@ -256,6 +273,11 @@ Tests run in order and stop at the first failure.
 9. **Counting looks.** To insist on binary search, pass a `list` subclass that counts `__getitem__`, and charges `len(self)` for `__iter__`, `__contains__` and `index` (see `content/year-3/10-binary-search-1/core.yaml`). For a yes/no oracle, count the calls inside a closure and raise after the limit.
 10. **Slow starters in scale tests.** An O(n²) starter is stopped by the validator's step limit (and by the 10-second timeout in the browser), so it fails as it should. Keep the reference solution's run under about 150,000 traced lines.
 11. **A YAML value can't start with a backtick.** `` line: `sorted()` is... `` doesn't parse. Quote the whole value.
+12. **Classes from separate runs are different classes.** `student_class("Room")` and `student_function("parse")` each run the learner's code again, so `Room.R9` from one isn't `is` the member the other made. Take related names from one run: `fn.__globals__["Room"]`, or `run_student().ns`. (A dataclass's generated `__init__` has no useful `__globals__`.)
+13. **Slow C-level work hides from the step limit.** The validator counts *lines*, so a starter doing `x in a_list` inside a loop over 20,000 items can run for minutes before it's stopped. Use a set in the starter's slow version, so each step is quick and the step limit catches it.
+14. **Imports in hints.** `from dataclasses import dataclass` in a hint's example counts as a solution line. Put the imports the solution needs in the **starter** (visible lines are exempt), and leave them out of the examples.
+15. **Long linked chains crash Pyodide.** Freeing a chain of a few thousand nodes recurses in C and overflows the browser's stack ("Maximum call stack size exceeded"), which kills the interpreter for the rest of the run. Keep linked-list tests to about 1,000 nodes.
+16. **Logging state outlives a run.** The harness resets logging handlers and levels with the desk, and runs capture **stderr** as well as stdout, so log lines show in the console. Tests that check logs attach their own handler to the named logger *after* the reset (see `y4-l11`'s `catching()` helper).
 12. **"Write the checks" exercises.** To grade a student's tests, have them write `check_x(candidate)` returning True/False. The tests then pass it a correct version, which it must accept, and several deliberately broken versions, which it must reject (see `content/year-3/16-solving-problems`). Remember that `return False` is 12 characters, so it can't appear in a hint either.
 
 ## 9. Saves (localStorage)
@@ -338,7 +360,15 @@ location.reload();
    - Each case opens when the lesson it `requires` is done, and has a 15- or 25-minute interview timer (no penalty), a complexity question once solved, and 4 badges.
    - The header link appears after y2-l07, and the Ledger shows solved/total per pattern.
    - **Next:** add patterns as Years 4–7 teach them (linked lists, trees, graphs, DP, heaps). The Year 5 O.W.L.s and the Year 7 Mock Interviews can draw timed mixed sets from here.
-5. **Then Year 4, The Goblet of Objects** (the interview toolkit, plus classes, types, JSON and HTTP). Script it in `docs/story.md` first (the outline is there), then build it. First, add the `owl_post` mock HTTP module to the harness.
+5. ✅ **Year 4, The Goblet of Objects: built (2026-10-08).** 19 units and 58 exercises, with the "Goblet blue fire" theme. The story is "The Silent Relay" in `docs/story.md`. It has its own engine support:
+   - the `owl_post` fake HTTP service (§7);
+   - `student_class()`;
+   - stderr captured and logging reset per run;
+   - Snape's `mutable-class-attribute` (y4-l01) and `print-for-logging` (y4-l11);
+   - the Year 4 `FEATURES` rows;
+   - the badges `year-4` and `relay-detective`.
+   The Auror Academy gained queues and BFS, heaps, linked lists and matrix, with 2 cases each.
+   **Next: Year 5, The Order of Algorithms.** Script it in `docs/story.md` first (the outline is there), then build it in batches as for Year 4. The curriculum lists the `Oracle` mock for its LLM lessons.
 6. **Give every other shop item a purpose** (the owner's rule: everything bought in Diagon Alley must *do* something). Wands, familiars, robes and titles are done (2026-10-03). The 8 new editor themes and the banner backgrounds are done: every item in Diagon Alley now does something.
 7. **The Marauder's Ledger (`#/progress`, `src/ui/Progress.tsx`)** is built. It shows:
    - a 53-week practice heatmap, streaks, Leitner boxes with the 30-day hit rate, the 5 weakest topics, grades per year and the duel record;
@@ -364,6 +394,15 @@ Newest first. Add one line per session or meaningful change: the date, where the
 
 | Date | Where | What changed |
 |---|---|---|
+| 2026-10-08 | Claude Code desktop session | Years 3–4 self-review, step 1 (§3): `src/engine/content.test.ts` checks that every reference solution, starter, hint example and lecture example uses only syntax taught by its lesson (via `cardCheck` `FEATURES`). Scope fixes: comments are ignored; f-strings are taught at y1-l05, `split()` at y1-l13a, `join` at y2-l03b; `key=` only counts inside a call. The `yield` came out of the y4-l07 lecture, and `.index()` out of the y1 Trial's solution. Manual review findings are still to apply. Tests: 156 unit. |
+| 2026-10-08 | Claude Code desktop session | Predictions (Divination exercises and Time-Turner predict cards) now forgive display details: spaces around `, : ; ( ) [ ] { }` outside quotes, and single vs double quotes. Spaces inside quotes and between words or numbers still count, so `1 23` isn't `12 3` and padded tables keep their alignment. A forgiven answer is marked correct and shows Python's exact output. `compareProphecy` in `progress.ts` returns `exact`. Tests: 153 unit, 55 e2e. |
+| 2026-10-08 | Claude Code desktop session | Year 4 batch D, Year 4 complete (§3, §11): y4-l12 Matrix Patterns, y4-l13 Mixed Practice, y4-l14 Designing a Small Service, and the Trial (the Dragon's feed with a stack and queue, the Lake BFS, the paged maze client, the Cup report with a heap). Year 4 badges. 8 new Auror cases in 4 patterns (queues/BFS, heaps, linked lists, matrix); `auror.test.ts` now expects 12 patterns. Counts: 85 lessons, 259 exercises, 32 Auror cases; 151 unit, 54 e2e. |
+| 2026-10-08 | Claude Code desktop session | Year 4 batch C (§3, §8 traps 15–16, §11): y4-l08 Heaps (top three, a live k-th-largest leaderboard, merging timelines), y4-l09 Building an API Client (pagination, backoff on the owl clock, a TTL cache), y4-l10 Linked Lists (middle, reverse twice over, Floyd's loop start), y4-l11 Errors and Logging (custom errors, an error-payload edge, chained re-raise with logs), y4-r3. The harness now captures stderr and resets logging per run. Counts: 81 lessons, 246 exercises; 151 unit, 54 e2e. |
+| 2026-10-08 | Claude Code desktop session | Year 4 batch B (§3, §11): y4-l04 JSON Payloads, y4-l05 Stacks (min-stack, next warmer day, reverse-Polish), y4-l06 HTTP with Owl Post (404/429/500, POST plus confirm), y4-l07 Queues and BFS (reachability, shortest route, multi-source), y4-r2. Counts: 76 lessons, 231 exercises; 150 unit, 54 e2e (an Owl Post exercise solved in the browser). |
+| 2026-10-08 | Claude Code desktop session | Year 4 batch A (§3, §7, §8 traps 12–14, §11): year 4 theme and prologue, 8 new cast, y4-l01 Objects, y4-l02 Dataclasses/Enums/Hints, y4-l03a/b Hashing, y4-r1 (15 exercises). `student_class()` helper; the unused-variable check ignores class-body fields; the validator reports a broken tests block instead of crashing. Counts: 71 lessons, 216 exercises; 150 unit, 53 e2e (Year 4 unlock and a class graded in the browser). |
+| 2026-10-08 | Claude Code desktop session | Year 4 engine support (§7, §11): the `owl_post` fake HTTP service in the harness (routes from a hidden `.owlpost.json` desk file, pagination, 404/429/500, a fake clock; the `owl_routes`/`owl_requests`/`owl_clock` test helpers); Year 4 `FEATURES` rows (classes y4-l01, dataclasses/enums/type hints y4-l02, owl_post y4-l06, deque y4-l07, heapq y4-l08, raise-from/logging y4-l11); Snape rules `mutable-class-attribute` and `print-for-logging`. Tests: 150 unit. |
+| 2026-10-08 | Claude Code desktop session | Year 4 scripted (§11 item 5): the full scene-by-scene "Silent Relay" story (a real villain, Corvin Sallow, the R9 relay and the Portkey Cup), new cast and arcs in `story.md`. The exact 19-unit lesson table in `curriculum.md` swaps the ★ problems that duplicated Auror cases, and the LeetCode table now points at the Auror cases. No code yet. |
+| 2026-10-07 | Claude Code desktop session | Header revamp (§3, §5): two tiers - a student banner (SVG house pennant, XP potion vial, purse capsule, utility icons) and a grouped nav rail with a candle-glow active tab, gold filigree, responsive stacked tabs and a sideways-scrolling rail on phones. Old `.brand/.student/.xpbar/.stat/.nav` styles removed. e2e: 52 (an active-tab/phone test, header screenshots at 1280 and 390 px; all baselines refreshed). |
 | 2026-10-04 | Claude Code desktop session | **Auror Academy** (§3, §6, §9, §11 item 5a): 24 original interview cases in 8 patterns (`content/auror/`), validated like core exercises (`checkCoded` is now shared in the validator), scope-checked against `FEATURES` (`auror.test.ts`), with an interview timer, a complexity question, 4 badges and a Ledger section. Save field `aurorTimes`; `Lesson.rulesFrom`. Tests: 141 unit, 49 e2e. |
 | 2026-10-04 | Claude Code desktop session | The Marauder's Ledger (§9, §11 item 7): a new `activity` save field (backfilled), `src/engine/stats.ts`, `#/progress` linked from the header and the Great Hall, and a year-in-review scene after each Trial. Tests: 138 unit, 47 e2e (the Ledger, the backfill, and a Ledger screenshot; the existing baselines were refreshed for the new nav link). |
 | 2026-10-04 | Claude Code desktop session | Screenshot tests (§3): `e2e/visual.spec.ts` covers the Great Hall in each castle palette, the shop, Settings, the editor in 4 themes and a Time-Turner bug card. They were checked to catch the Year 2 grid leaking onto palette 1. `npm run e2e:update` refreshes the baselines, and `e2e/helpers.ts` is now shared. e2e: 44. |

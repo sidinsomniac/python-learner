@@ -1,0 +1,97 @@
+tier: core
+type: practice
+title: The Corrupted Scoreboard
+twist: edge case - missing fields, wrong types, broken JSON, and saying exactly what's wrong
+task: |
+  Write `check_scoreboard(payload)` for a First Task scoreboard (JSON text)
+  shaped like this:
+
+  ```json
+  {"task": 1, "entries": [{"champion": "Cedric", "score": 38, "client": "owlpost 2.3"}]}
+  ```
+
+  Return a dict with three keys:
+
+  - `"scores"`: champion → score for every **good** entry;
+  - `"problems"`: one message per bad entry, numbered from 1, exactly:
+    - `"entry 2: no champion"` if `champion` is missing or empty;
+    - `"entry 2: no score"` if `score` is missing or `null`;
+    - `"entry 2: score is not a number"` otherwise, unless the score is a
+      whole number (`int`, **not** `bool`) or a string of digits like `"38"`,
+      which counts as that number;
+  - `"bad_clients"`: the sorted, de-duplicated `client` values of the bad
+    entries (skip entries without one).
+
+  If the payload isn't valid JSON, or has no `entries` list, raise
+  `ValueError`.
+starter: |
+  import json
+
+
+  def check_scoreboard(payload):
+      data = json.loads(payload)
+      scores = {}
+      for entry in data["entries"]:
+          scores[entry["champion"]] = entry["score"]
+      return {"scores": scores, "problems": [], "bad_clients": []}
+tests: |
+  import json
+
+  BOARD = json.dumps({"task": 1, "entries": [
+      {"champion": "Krum", "score": 40, "client": "owlpost 2.3"},
+      {"champion": "Cedric", "score": "thirty-eight", "client": "owlpost 2.3-cs"},
+      {"champion": "Fleur", "client": "owlpost 2.3-cs"},
+      {"score": 12},
+      {"champion": "Harry", "score": "35", "client": "owlpost 2.3"},
+  ]})
+
+  def test_board():
+      fn = student_function("check_scoreboard")
+      got = call(fn, BOARD)
+      check(isinstance(got, dict) and set(got) == {"scores", "problems", "bad_clients"}, f"Give back a dict with scores, problems and bad_clients - not {got!r}.")
+      check(got["scores"] == {"Krum": 40, "Harry": 35}, f"scores came out as {got['scores']!r}. Is '35' (a string of digits) counted as 35?")
+      want = ["entry 2: score is not a number", "entry 3: no score", "entry 4: no champion"]
+      check(got["problems"] == want, f"problems came out as {got['problems']!r}. Entries are numbered from 1.")
+      check(got["bad_clients"] == ["owlpost 2.3-cs"], f"bad_clients came out as {got['bad_clients']!r}. Entry 4 has no client, so it's skipped.")
+
+  def test_tricky_types():
+      fn = student_function("check_scoreboard")
+      board = json.dumps({"entries": [
+          {"champion": "A", "score": True},
+          {"champion": "B", "score": None},
+          {"champion": "", "score": 3},
+          {"champion": "C", "score": 7.5},
+          {"champion": "D", "score": "-4"},
+      ]})
+      got = call(fn, board)
+      want = ["entry 1: score is not a number", "entry 2: no score", "entry 3: no champion", "entry 4: score is not a number", "entry 5: score is not a number"]
+      check(got["problems"] == want, f"problems came out as {got['problems']!r}. True is a bool (even though Python counts it as an int), 7.5 isn't whole, and '-4' isn't only digits.")
+      check(got["scores"] == {}, "None of these entries is good.")
+
+  def test_not_a_board():
+      fn = student_function("check_scoreboard")
+      for bad in ["{'single': 'quotes'}", '{"task": 1}', '{"entries": "none"}', "[1, 2]"]:
+          kind, _ = raised(fn, bad)
+          check(kind in ("ValueError", "JSONDecodeError"), f"check_scoreboard({bad!r}) should raise ValueError (JSONDecodeError counts - it's a kind of ValueError), not {kind}.")
+hints:
+  nudge: Load the text, check it's the right shape, then check each entry's promises in order - champion first, then score.
+  question: How do you tell True apart from a real whole number, and "38" apart from "thirty-eight"?
+  pseudocode: |
+    load the JSON (it raises a ValueError kind of error if it's broken)
+    if it isn't a dict with an entries list: raise ValueError
+    for each entry, numbered from 1:
+        no champion (missing or empty) -> problem
+        no score (missing or None) -> problem
+        score is a bool, or not an int and not a string of digits -> problem
+        otherwise record the score (as an int)
+        for a bad entry with a client, remember the client
+  flaw: If True is accepted as a score, your isinstance check came before the bool check - bool is a kind of int.
+  analogous: |
+    ```python
+    def real_counts(values):
+        kept = []
+        for v in values:
+            if type(v) is int:      # a bool's type is bool, not int
+                kept.append(v)
+        return kept
+    ```

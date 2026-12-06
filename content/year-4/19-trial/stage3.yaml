@@ -1,0 +1,76 @@
+tier: stage
+type: practice
+title: "Stage 3: Reading the Maze"
+twist: combination - paging through a service that throttles and stumbles, then checking what came back
+files:
+  .owlpost.json: |
+    {"/maze": [
+      {"status": 429, "headers": {"Retry-After": "2"}},
+      {"pages": [["#####", "#1.C#"], ["#.#.#"], ["#2.3#", "#####"]], "key": "rows"}
+    ]}
+task: |
+  The maze service at `/maze` is **paged** (`?page=1`, `?page=2`...); each
+  answer looks like `{"rows": [...], "page": 1, "next": 2}`. Write
+  `load_maze()`: every row, in order, as a list of strings.
+
+  - For each page, make at most **4** attempts. On `429`, wait `Retry-After`
+    seconds; on `5xx`, wait 1, then 2, then 4 seconds. Use `owl_post.sleep`.
+    If a page still fails, call `raise_for_status()`.
+  - If the rows aren't all the same length (a torn map), raise
+    `ValueError("the maze is torn")`.
+
+  ```python
+  load_maze()
+  # -> ['#####', '#1.C#', '#.#.#', '#2.3#', '#####']
+  ```
+starter: |
+  import owl_post
+
+
+  def load_maze():
+      return owl_post.get("/maze").json()["rows"]
+tests: |
+  PAGES = {"pages": [["#####", "#1.C#"], ["#.#.#"], ["#2.3#", "#####"]], "key": "rows"}
+
+  def test_default():
+      fn = student_function("load_maze")
+      got = call(fn)
+      check(got == ["#####", "#1.C#", "#.#.#", "#2.3#", "#####"], f"You gave {got!r}. Did you follow every page, retrying the first 429?")
+      check(owl_clock() == 2, f"The owl clock moved {owl_clock()}; the 429 said wait 2.")
+
+  def test_struggling_service():
+      fn = student_function("load_maze")
+      down = {"status": 503}
+      owl_routes({"/maze": [down, down, down, PAGES]})
+      got = call(fn)
+      check(len(got) == 5, "After three 503s, the 4th attempt works - keep going through the pages.")
+      check(owl_clock() == 1 + 2 + 4, f"The owl clock moved {owl_clock()}; 5xx waits should be 1, 2, then 4.")
+
+  def test_failures():
+      fn = student_function("load_maze")
+      owl_routes({"/maze": [{"status": 500}]})
+      kind, _ = raised(fn)
+      check(kind == "OwlPostError", f"A page that fails 4 times should raise through raise_for_status(), not {kind}.")
+      check(len(owl_requests()) == 4, f"At most 4 attempts per page - the service was asked {len(owl_requests())} times.")
+      owl_routes({"/maze": {"pages": [["###", "#C"]], "key": "rows"}})
+      kind, message = raised(fn)
+      check(kind == "ValueError" and message == "the maze is torn", f"Rows of different lengths should raise ValueError('the maze is torn'), not {kind}: {message!r}.")
+hints:
+  nudge: A page loop on the outside, an attempt loop on the inside - you wrote both this year.
+  question: Does the 5xx wait start again at 1 second for each new page?
+  pseudocode: |
+    rows = []; page = 1
+    while page isn't None:
+        delay = 1
+        up to 4 attempts: GET /maze with this page
+            200: keep its rows, move to its next page, and stop attempting
+            last attempt: raise_for_status
+            429: sleep Retry-After; 5xx: sleep delay, then double it
+    if the rows don't all have the same length: raise ValueError with the exact message
+    give back rows
+  flaw: If the clock is too high, you may be waiting after the final attempt, or not resetting the delay per page.
+  analogous: |
+    ```python
+    def same_width(lines):
+        return len({len(line) for line in lines}) <= 1
+    ```

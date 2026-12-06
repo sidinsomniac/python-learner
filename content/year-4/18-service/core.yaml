@@ -1,0 +1,121 @@
+tier: core
+type: practice
+title: The Honest Scoreboard
+twist: combination - a passed-in client, validation at the edge, duplicates refused, and logs
+task: |
+  Write a class `Scoreboard`:
+
+  - `Scoreboard(client)`: `client` is any object with
+    `get_json(path)` (in the tests, a fake one).
+  - `load_task(task)` asks the client for `/tasks/<task>/marks`: a list of
+    dicts with `judge`, `champion` and `score`. Keep each **valid** entry and
+    return how many were kept:
+    - `judge` and `champion` must be non-empty strings, and `score` a whole
+      number from 0 to 10 (not a `bool`);
+    - a judge marking the **same champion twice in the same task** is a
+      duplicate: keep the first, skip the rest;
+    - log every skipped entry at `WARNING` on the logger `"scoreboard"`.
+  - `standings()` returns `(champion, total)` pairs over every task loaded,
+    highest total first, ties alphabetical.
+starter: |
+  import logging
+
+  log = logging.getLogger("scoreboard")
+
+
+  class Scoreboard:
+      def __init__(self, client):
+          self.client = client
+
+      def load_task(self, task):
+          marks = self.client.get_json(f"/tasks/{task}/marks")
+          self.marks = marks
+          return len(marks)
+
+      def standings(self):
+          return []
+tests: |
+  import logging
+
+  class Catch(logging.Handler):
+      def __init__(self):
+          super().__init__()
+          self.levels = []
+
+      def emit(self, record):
+          self.levels.append(record.levelname)
+
+  def catching():
+      logger = logging.getLogger("scoreboard")
+      logger.handlers.clear()
+      logger.propagate = False
+      logger.setLevel(logging.DEBUG)
+      c = Catch()
+      logger.addHandler(c)
+      return c
+
+  class FakeClient:
+      def __init__(self, tasks):
+          self.tasks = tasks
+          self.asked = []
+
+      def get_json(self, path):
+          self.asked.append(path)
+          return self.tasks[path]
+
+  TASK1 = [
+      {"judge": "Maxime", "champion": "Fleur", "score": 9},
+      {"judge": "J5", "champion": "Cedric", "score": 4},
+      {"judge": "J5", "champion": "Cedric", "score": 3},
+      {"judge": "Crouch", "champion": "Krum", "score": True},
+      {"judge": "", "champion": "Krum", "score": 7},
+      {"judge": "Crouch", "champion": "Cedric", "score": 11},
+      {"judge": "Crouch", "champion": "Krum", "score": 8},
+  ]
+
+  def test_load():
+      Scoreboard = student_class("Scoreboard")
+      caught = catching()
+      client = FakeClient({"/tasks/1/marks": TASK1})
+      board = call(Scoreboard, client)
+      kept = call(board.load_task, 1)
+      check(client.asked == ["/tasks/1/marks"], f"The client was asked for {client.asked}. Use the client you were given, with /tasks/1/marks.")
+      check(kept == 3, f"load_task kept {kept} marks; only 3 are valid and not duplicates.")
+      check(caught.levels.count("WARNING") == 4, f"Each of the 4 skipped entries should be logged at WARNING; the log saw {caught.levels}.")
+
+  def test_standings():
+      Scoreboard = student_class("Scoreboard")
+      catching()
+      task2 = [{"judge": "J5", "champion": "Cedric", "score": 6}, {"judge": "Maxime", "champion": "Krum", "score": 1}]
+      board = call(Scoreboard, FakeClient({"/tasks/1/marks": TASK1, "/tasks/2/marks": task2}))
+      call(board.load_task, 1)
+      call(board.load_task, 2)
+      got = call(board.standings)
+      check(got == [("Cedric", 10), ("Fleur", 9), ("Krum", 9)], f"standings() gave {got!r}. J5 may mark Cedric once per task; ties go alphabetically.")
+
+  def test_fresh_board():
+      Scoreboard = student_class("Scoreboard")
+      check(call(call(Scoreboard, FakeClient({})).standings) == [], "A board with nothing loaded has empty standings.")
+hints:
+  nudge: Load, check each entry in turn, remember which (task, judge, champion) you've already kept, and log what you skip.
+  question: What key identifies a duplicate - and what three things does it need to include?
+  pseudocode: |
+    __init__: the client, an empty list of kept marks, an empty set of seen keys
+    load_task: for each entry from the client:
+        if it's invalid, or (task, judge, champion) was seen: log a warning and skip
+        otherwise remember the key and keep it
+        give back how many were kept this time
+    standings: total per champion, sorted by (negative total, name)
+  flaw: If Cedric's total is 13 in task 1, the duplicate key forgot the task or the judge - J5's two marks for Cedric must collapse to one.
+  analogous: |
+    ```python
+    def first_per_pair(rows):
+        seen = set()
+        kept = []
+        for who, what in rows:
+            if (who, what) in seen:
+                continue
+            seen.add((who, what))
+            kept.append((who, what))
+        return kept
+    ```

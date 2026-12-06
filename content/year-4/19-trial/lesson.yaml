@@ -1,0 +1,47 @@
+id: y4-trial
+year: 4
+order: 19
+number: Trial
+kind: trial
+title: The Triwizard Tournament
+location: The three tasks, and the maze at nightfall
+concepts: [everything from Fourth Year]
+exercises: [stage1, stage2, stage3, stage4]
+scene:
+  - who: narrator
+    line: "The third task. The stands are packed, the hedges are black against the sunset, and two scoreboards glow side by side above the judges' table. They do not agree."
+  - who: sallow
+    line: "(to the judges, smooth as ever) A student hobby project, Ministers. Naturally, the official board takes precedence."
+  - who: moody
+    line: "(stumping up behind you, low) He's stalling. The Cup's still primed. Whoever touches it first goes wherever he's sent them - and he's made sure that's Diggory."
+  - who: fleur
+    line: "(already pulling on her gloves) I will take the lake, if the lake is what it takes. You finish the maze. Vite."
+  - who: neville
+    line: "(holding out a fistful of something green and slimy) Gillyweed. Just in case. (going red) I grew it."
+  - who: ashwood
+    line: "Four spells, {name}, and you've already written every piece of them this year. Replay the Dragon's feed honestly. Rescue the Lake's hostages in time. Read the maze through your own client. And then rank the champions - and tell everyone, plainly, where that Cup really leads."
+outro:
+  - who: narrator
+    line: "Your report flashes onto the second scoreboard, in letters a foot high: DANGER. THE CUP IS A PORTKEY. NOBODY TOUCHES IT."
+  - who: narrator
+    line: "Ten feet from the centre of the maze, Cedric stops dead, reads the sky, and steps back from the glowing Cup with both hands raised."
+  - who: moody
+    line: "(already moving, wand out) Aurors - R9. NOW."
+  - who: narrator
+    line: "In a locked room under the Department of Magical Games, the humming stops. Corvin Sallow is found at his desk, still polite, still smiling, his hands flat on the table."
+  - who: sallow
+    line: "(as they lead him out) It was only ever a service, you know."
+  - who: moody
+    line: "(not looking at him) So was the Dark Mark, once."
+  - who: narrator
+    line: "Dumbledore breaks the Portkey charm himself. The Cup is just a cup again. Cedric and Fleur walk into the centre of the maze together and lift it between them, a little confused by the roar from the stands."
+  - who: winky
+    line: "(in the Great Hall that night, being thanked by name in front of the whole school, then paid - in actual Galleons - for her work on the servers) Winky does not know what to *do* with it, miss."
+  - who: hermione
+    line: "(crying, and denying it) Whatever you like, Winky. That's the point."
+  - who: draco
+    line: "(across the hall, he catches your eye, and nods once - and says nothing at all)"
+  - who: dumbledore
+    line: "We trust the systems that serve us, {name}. That is exactly why we must be able to check them. You checked. Thank you."
+  - who: ashwood
+    line: "Case closed. Fourth Year complete - objects, JSON, HTTP, and the interview toolkit: hashing, stacks, queues, heaps, linked lists. Next year the Ministry sends someone to *inspect* Hogwarts... and she has very definite views about which spells are allowed."

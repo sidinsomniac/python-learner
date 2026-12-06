@@ -28,3 +28,11 @@ lupin: { name: Professor Lupin, portrait: "🍫" }
 trelawney: { name: Professor Trelawney, portrait: "🔮" }
 tobias: { name: The Fading Boy, portrait: "🌫️" }
 crookshanks: { name: Crookshanks, portrait: "🐈‍⬛" }
+sallow: { name: Corvin Sallow, portrait: "🦉" }
+moody: { name: Professor Moody, portrait: "👁️" }
+fleur: { name: Fleur, portrait: "🩵" }
+cedric: { name: Cedric, portrait: "🦡" }
+krum: { name: Viktor Krum, portrait: "🧹" }
+karkaroff: { name: Karkaroff, portrait: "🧊" }
+rita: { name: Rita Skeeter, portrait: "🪶" }
+winky: { name: Winky, portrait: "🧝" }

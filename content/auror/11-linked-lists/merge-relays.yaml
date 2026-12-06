@@ -1,0 +1,97 @@
+title: Merge the Relay Chains
+leetcodeLike: Merge Two Sorted Lists
+requires: y4-l10
+order: 1
+complexity:
+  q: How much extra memory does splicing the existing nodes need?
+  options: ["O(n + m)", "O(1)", "O(log n)"]
+  answer: 1
+  why: Re-pointing the existing nodes needs only a couple of pointers and one dummy node; building a new chain would use O(n + m).
+task: |
+  Two relay chains (linked lists of nodes with `value` and `next`) are each
+  sorted by value. Write `merge(a, b)`: one sorted chain made by
+  **re-linking the existing nodes** (no new nodes, no Python lists), and
+  return its head. On equal values, `a`'s node goes first.
+
+  ```python
+  merge(chain(1, 4, 9), chain(2, 4, 5))   # values 1, 2, 4, 4, 5, 9
+  ```
+starter: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+
+  def merge(a, b):
+      return a
+tests: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+  def chain(*values):
+      head = None
+      for v in reversed(values):
+          head = Node(v, head)
+      return head
+
+  def values(head, limit=5000):
+      out = []
+      while head is not None and len(out) < limit:
+          out.append(head.value)
+          head = head.next
+      return out
+
+  def nodes(head, limit=5000):
+      out = []
+      while head is not None and len(out) < limit:
+          out.append(head)
+          head = head.next
+      return out
+
+  def test_merge():
+      fn = student_function("merge")
+      a, b = chain(1, 4, 9), chain(2, 4, 5)
+      originals = nodes(a) + nodes(b)
+      got = call(fn, a, b)
+      check(values(got) == [1, 2, 4, 4, 5, 9], f"You gave {values(got)!r}.")
+      check(all(any(n is o for o in originals) for n in nodes(got)), "Re-link the existing nodes - don't create new ones.")
+      fours = [n for n in nodes(got) if n.value == 4]
+      check(fours[0] is originals[1], "On equal values, the node from a goes first.")
+
+  def test_edges():
+      fn = student_function("merge")
+      check(call(fn, None, None) is None, "Two empty chains merge into None.")
+      check(values(call(fn, chain(1, 2), None)) == [1, 2], "When b is empty, the answer is a.")
+      check(values(call(fn, None, chain(3))) == [3], "When a is empty, the answer is b.")
+
+  def test_long():
+      fn = student_function("merge")
+      got = call(fn, chain(*range(0, 1000, 2)), chain(*range(1, 1000, 2)))
+      check(values(got) == list(range(1000)), "Two 500-node chains should interleave perfectly.")
+      check(not calls("append") and not uses(ast.List, ast.ListComp), "No Python lists - just pointers.")
+hints:
+  nudge: Start with a dummy node and a tail pointer. Repeatedly attach the smaller of the two front nodes.
+  question: When one chain runs out, what's the quickest way to attach everything left in the other?
+  pseudocode: |
+    start with a placeholder node, and a tail pointer resting on it
+    while both chains have nodes:
+        attach the smaller front node (a's on a tie) to tail, and advance that chain and the tail
+    attach whatever chain is left
+    give back the node after dummy
+  flaw: If the result loses its last nodes, you forgot to attach the leftover chain after the loop.
+  analogous: |
+    ```python
+    def keep_even(head):
+        holder = Node(None)
+        end = holder
+        while head:
+            if head.value % 2 == 0:
+                end.next = head
+                end = head
+            head = head.next
+        end.next = None
+        return holder.next
+    ```

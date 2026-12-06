@@ -16,7 +16,9 @@ top = max(counts)
 winner = ""
 for answer in answers:
     if answers.count(answer) == top:
-        winner = houses[letters.index(answer)]
+        for i in range(4):
+            if letters[i] == answer:
+                winner = houses[i]
         break
 
 tally = ""

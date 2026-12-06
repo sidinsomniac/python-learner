@@ -1,0 +1,72 @@
+tier: review
+type: repair
+title: The Leaky Judge
+task: |
+  Each `Judge` should keep their own marks, and `marks_for(champion)` should
+  give back that judge's marks for one champion, in the order given. But
+  every judge seems to share one notebook, and Python refuses to even build
+  one version of the class.
+
+  ```python
+  bagman = Judge("Bagman")
+  crouch = Judge("Crouch")
+  bagman.give("Cedric", 7)
+  print(crouch.marks)            # -> []
+  print(bagman.marks_for("Cedric"))   # -> [7]
+  ```
+
+  Repair `Judge`. Keep it a dataclass.
+starter: |
+  from dataclasses import dataclass
+
+
+  @dataclass
+  class Judge:
+      name: str
+      marks: list = None
+
+      def give(self, champion, score):
+          if self.marks is None:
+              self.marks = Judge.notebook
+          self.marks.append((champion, score))
+
+      def marks_for(self, champion):
+          return [score for who, score in self.marks if who == champion]
+
+
+  Judge.notebook = []
+tests: |
+  import dataclasses
+
+  def test_own_marks():
+      Judge = student_class("Judge")
+      check(dataclasses.is_dataclass(Judge), "Judge should still be a dataclass.")
+      bagman = call(Judge, "Bagman")
+      crouch = call(Judge, "Crouch")
+      call(bagman.give, "Cedric", 7)
+      check(crouch.marks == [], f"Crouch's marks are {crouch.marks!r}. Where does each judge's list come from?")
+      check(bagman.marks == [("Cedric", 7)], "Bagman's mark should be stored as (champion, score).")
+
+  def test_marks_for():
+      Judge = student_class("Judge")
+      j = call(Judge, "Maxime")
+      for who, s in [("Fleur", 9), ("Krum", 8), ("Fleur", 6)]:
+          call(j.give, who, s)
+      check(call(j.marks_for, "Fleur") == [9, 6], "marks_for should give that champion's marks, in order.")
+      check(call(j.marks_for, "Harry") == [], "No marks for a champion gives an empty list.")
+      check(call(call(Judge, "Karkaroff").marks_for, "Krum") == [], "A brand-new judge has no marks at all.")
+hints:
+  nudge: The "notebook" is one list shared by everyone. A dataclass has a proper way to give every object its own list.
+  question: "Why does a dataclass refuse `marks: list = []` - and what does it accept instead?"
+  pseudocode: |
+    give the marks field a factory that makes a new empty list for each judge
+    give: just append (champion, score) to self's marks
+    remove the shared notebook entirely
+  flaw: If Crouch still sees Cedric's 7, some list is still being shared - search for anything created once, outside __init__.
+  analogous: |
+    ```python
+    @dataclass
+    class Shelf:
+        label: str
+        books: list = field(default_factory=list)
+    ```

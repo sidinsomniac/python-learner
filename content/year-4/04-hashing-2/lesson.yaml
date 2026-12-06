@@ -1,0 +1,26 @@
+id: y4-l03b
+year: 4
+order: 4
+number: 3
+part: { n: 2, of: 2 }
+title: "★ Hashing Patterns: Counting"
+location: The Three Broomsticks
+concepts: [Counter, most_common, ties, sorting by count then name, set membership in O(1)]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "The Daily Prophet lies open on every table in the Three Broomsticks. FIRST TASK SHOCK: HOGWARTS CHAMPION STUMBLES. It was printed before the task had finished."
+  - who: rita
+    line: "(acid-green quill hovering beside her) Darlings! A quote? Anything at all. My readers adore a *struggling* champion."
+  - who: ron
+    line: "(low, to you) She's got to be the one. How else does she know the scores first?"
+  - who: hermione
+    line: "(already counting words in the article with a pencil) 'Struggling', 'stumbles', 'tearful'. Same words every time. She writes to a pattern."
+  - who: ashwood
+    line: "Before we accuse anyone, let's count, {name}. Counting is half of all interview questions. The other half is counting *carefully* - what happens when two things tie?"
+clue: "**Rita is cleared** of tampering. She prints early because she buys an **early feed** - from an account signed **C.S.**"
+outro:
+  - who: rita
+    line: "(snapping her notebook shut) A girl has her sources. And her source has very *reasonable* rates."
+  - who: hermione
+    line: "(to you, not to Rita) C.S. Corvin Sallow. He's selling the feed before it's even official."

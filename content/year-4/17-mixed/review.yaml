@@ -1,0 +1,27 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: shape-heap
+  type: choice
+  q: "\"Keep giving me the next-earliest deadline as new tasks arrive.\" Which structure?"
+  options: ["A set", "A heap", "A queue"]
+  answer: 1
+  why: Always-the-smallest-next, with items arriving over time, is a heap's job.
+- id: shape-stack
+  type: choice
+  q: "\"Match each closing tag with the most recent unclosed one.\" Which structure?"
+  options: ["A stack", "A dict", "A queue"]
+  answer: 0
+  why: The most recent unmatched item is always on top of a stack.
+- id: redo-cleared
+  type: predict
+  code: |
+    board, undone = [], []
+    for a in ["add x", "add y", "undo", "add z", "redo"]:
+        if a.startswith("add "):
+            board.append(a[4:])
+            undone.clear()
+        elif a == "undo" and board:
+            undone.append(board.pop())
+        elif a == "redo" and undone:
+            board.append(undone.pop())
+    print(board)
+  why: Adding z cleared the undone stack, so the final redo has nothing to restore.

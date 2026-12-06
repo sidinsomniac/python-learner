@@ -112,6 +112,19 @@ describe("compareProphecy", () => {
   it("reports the first wrong line without revealing it", () => {
     expect(compareProphecy("10\n3\n", "10\n3.5\n")).toMatchObject({ correct: false, firstWrongLine: 2 });
   });
+  it("forgives spacing around punctuation, and the quote style", () => {
+    const actual = "{'owl': 3, 'bat': 2, 'rat': 1}\n[1, (2, 3)]\n";
+    expect(compareProphecy(actual, actual)).toMatchObject({ correct: true, exact: true });
+    expect(compareProphecy("{'owl':3, 'bat':2, 'rat':1}\n[1,(2,3)]", actual)).toMatchObject({ correct: true, exact: false });
+    expect(compareProphecy('{ "owl" : 3 , "bat": 2, "rat": 1 }\n[ 1, ( 2, 3 ) ]', actual)).toMatchObject({ correct: true, exact: false });
+  });
+  it("still counts spaces that change the meaning", () => {
+    expect(compareProphecy("12 3", "1 23").correct).toBe(false);
+    expect(compareProphecy("['ab']", "['a b']").correct).toBe(false);
+    expect(compareProphecy("Harry 7", "Harry     7").correct).toBe(false);
+    expect(compareProphecy("{'owl': 4}", "{'owl': 3}")).toMatchObject({ correct: false, firstWrongLine: 1 });
+    expect(compareProphecy("Ron's owl,Hedwig", "Ron's owl, Hedwig").correct).toBe(false);
+  });
 });
 
 describe("Year 1 content", () => {

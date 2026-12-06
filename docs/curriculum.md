@@ -72,21 +72,22 @@ Every classic LeetCode **Easy** problem an interviewer is likely to ask is taugh
 
 | Problem (LeetCode name) | Where |
 |---|---|
-| Two Sum | Y3 Big-O ⭐ (a pair summing to a target in O(n)) · Y4 Hashing |
-| Valid Parentheses | Y4 Stacks 🟢 |
+| Two Sum | Y3 Big-O ⭐ (a pair summing to a target in O(n)) · Auror: The Owl Pair |
+| Valid Parentheses | Auror: The Sealed Spell (Y4 Stacks teaches min-stack, monotonic stack and RPN instead) |
 | Merge Two Sorted Lists | Y2 Seek and Count 🟡 (lists) · Y4 Linked Lists (nodes) |
 | Best Time to Buy and Sell Stock | Y5 Sliding Window 🟢 (running minimum) |
 | Maximum Subarray (Kadane) | Y5 Sliding Window 🟡 |
 | Valid Palindrome | Y1 Slicing Pt2 🔥 · Y3 String Spells |
 | Reverse String | Y1 Trunks Pt2 ⭐ (two pointers) · Y3 Recursion Pt1 ⭐ |
 | Contains Duplicate | Y2 Sets |
-| Valid Anagram | Y2 Seek and Count · Y4 Hashing 🟢 |
-| Majority Element | Y4 Hashing 🟢 (counting), then ⭐ Boyer–Moore voting |
-| Roman to Integer | Y4 Hashing 🟢 |
+| Valid Anagram | Y2 Seek and Count · Auror: The Portkey Password · Y4 Hashing ⭐ goes on to Group Anagrams |
+| Majority Element | Auror: The Majority House |
+| Roman to Integer | Auror: The Runic Numerals |
 | Longest Common Prefix | Y3 String Spells |
 | Binary Search · Search Insert Position · First Bad Version · Sqrt(x) | Y3 Binary Search Pt1 and Pt2 |
 | Move Zeroes · Merge Sorted Array (in place, from the back) | Y5 Two Pointers 🟢 |
 | Linked List Cycle · Middle of the Linked List · Reverse Linked List | Y4 Linked Lists |
+| Isomorphic Strings · Contains Duplicate II · Word Pattern · Min Stack · Daily Temperatures | Y4 Hashing Pt1/Pt2 · Y4 Stacks |
 | Happy Number | Y4 Linked Lists (fast and slow pointers on numbers) |
 | Maximum Depth · Invert Binary Tree · Same Tree · Symmetric Tree | Y5 Trees I 🟢 |
 | Climbing Stairs · Fibonacci Number | Y7 DP I 🟢 · Y3 Recursion Pt2 (memoization teaser) |
@@ -211,30 +212,45 @@ The story is [The Prisoner of the Loop](story.md#year-3-the-prisoner-of-the-loop
 
 Shortest paths are left for Year 4's breadth-first search, so the Trial asks only whether the exit can be reached and how much of the maze can be reached.
 
-## Year 4: The Goblet of Objects
+## Year 4: The Goblet of Objects ✅ built
 
-*Requires Year 3. Ends with the core interview toolkit (hashing, stacks, queues, heaps) and the everyday tools of service code: classes, type hints, JSON and HTTP.*
+*Requires Year 3. Ends with the core interview toolkit (hashing, stacks, queues, heaps, linked lists) and the everyday tools of service code: classes, type hints, JSON and HTTP.*
+The story is [The Silent Relay](story.md#year-4-the-silent-relay). Every exercise is function-style or class-style. There are 19 units: 15 lessons, 3 revisions and the Trial, with 58 exercises. ★ and 🛠 lessons alternate.
 
-| # | Lesson | Concepts | Core twist, and ★ problems |
-|---|---|---|---|
-| 1 | 🛠 Objects for TypeScript Developers | `class`, `__init__`, `self`, methods, `__repr__`, `__eq__`; what's different from TS (no `private`, no `this` binding, duck typing) | model a Triwizard `Champion` from a spec, and repair the shared-list class attribute *(debug)* |
-| 2 | 🛠 Dataclasses, Enums and Type Hints | `@dataclass` (`field`, `frozen`, ordering), `Enum`, annotations, `Optional`, `list[str]`, `dict[str, int]` | refactor a noisy class into a typed dataclass *(refactor)* |
-| 3 | ★ Hashing Patterns **Pt1/Pt2** | `Counter`, `most_common`, `defaultdict(list)`, hashable keys, tuples as keys | 🟢 is it an anagram? · 🟢 roman numerals on the Triwizard trophies (roman to integer) · 🟢 the verdict most judges gave (majority element), then ⭐ in O(1) space (Boyer–Moore) · 🟡 group anagrams · 🟡 top-k frequent spells · 🔴 longest consecutive run |
-| R1 | Library Revision I | | |
-| 4 | 🛠 JSON Payloads | `json.loads`/`dumps`, nested dict and list data, validating a payload, turning it into dataclasses | parse a Triwizard scoreboard payload with missing and mistyped fields *(edge case)* |
-| 5 | ★ Stacks | stack with a list, matching brackets, the monotonic stack | 🟢 valid brackets · 🟡 next warmer day · 🔴 evaluate reverse-Polish arithmetic |
-| 6 | 🛠 HTTP with Owl Post | requests and responses, methods, status codes, headers, JSON bodies, query parameters (on the simulated `owl_post` client) | fetch a champion's record and handle 404, 429 and 500 politely *(edge case)* |
-| 7 | ★ Queues and Breadth-First Search | `collections.deque`, BFS on grids and graphs, shortest path length, multi-source BFS | 🟢 is it reachable? · 🟡 shortest path through the maze · 🔴 spreading enchantment (multi-source) |
-| R2 | Library Revision II | | |
-| 8 | ★ Heaps and Priority Queues | `heapq`, tuples as priorities, top-k, k-th largest | 🟢 the three fastest brooms · 🟡 k-th largest score · 🔴 merge k sorted lists |
-| 9 | 🛠 Building an API Client | a client class, pagination, retries with backoff, caching responses | page through every judge's scores, retrying politely *(combination)* |
-| 10 | ★ Linked Lists | nodes, fast and slow pointers, reversing | 🟢 the middle node · 🟢 the happy-number charm (fast and slow pointers on numbers) · 🟡 reverse the list, iteratively and recursively · 🔴 detect a cycle and find where it starts |
-| 11 | 🛠 Errors and Logging in Services | custom exception classes, `raise ... from`, `logging`, error responses | turn internal errors into clean API error payloads *(design)* |
-| R3 | Library Revision III | | |
-| 12 | ★ Matrix Patterns | rotate, spiral order, set-matrix-zeroes, in place | 🟢 transpose · 🟡 spiral order · 🔴 rotate in place |
-| 13 | ★ Mixed Practice I | choosing the structure: dict, set, stack, queue or heap? | three timed problems, each needing a different structure |
-| 14 | 🛠 Designing a Small Service | responsibilities, a typed data layer, a client, errors and logging working together | design and build a scoreboard service over `owl_post` |
-| 🏁 | **Trial: The Triwizard Tournament** | | **Task 1, the Dragon:** parse a JSON event feed and replay it with a stack and a queue. **Task 2, the Lake:** BFS rescue against a time limit. **Task 3, the Maze:** an API client that pages through the maze service and ranks the champions with a heap. |
+**No repeats of the Auror Academy.** Its cases already cover anagram, Roman numerals, majority element, valid brackets, two-sum and their kin, so Year 4 teaches the same patterns through different problems (🔄 marks the swaps from the earlier outline).
+
+**New engine support, built before the content:**
+- `owl_post`, a deterministic fake HTTP client in the harness:
+  - `get` and `post` with `params`, `json` and `headers`;
+  - a `Response` with `status_code`, `headers`, `.json()` and `.text`;
+  - pagination, 404/429/500 with `Retry-After`, and a fake clock, so backoff never really sleeps.
+  - Tests install routes with `owl_routes({...})`.
+- Scope-gate rows (`cardCheck.ts` `FEATURES`): classes at y4-l01; `@dataclass`, `Enum` and type hints at y4-l02; `heapq` at y4-l08; `deque` at y4-l07; `raise ... from` and `logging` at y4-l11.
+- New Snape rules: `mutable-class-attribute` (y4-l01) and `print-for-logging` (y4-l11).
+
+| # | id | Lesson | Concepts | Exercises: 🌱 Warm-up · 🔥 Core (twist) · ⭐ Outstanding |
+|---|---|---|---|---|
+| 1 | y4-l01 | 🛠 Objects for TypeScript Developers | `class`, `__init__`, `self`, methods, `__repr__`, `__eq__`; what's different from TS: no `private`, no `this` binding, duck typing | 🌱 a `Champion` with `name`, `school` and `add_score()` · 🔥 repair the class where every champion shares one list of scores *(debug)* · ⭐ `Champion.__eq__` and `__repr__` from the Ministry spec, so feed records compare and print properly *(spec reading)* |
+| 2 | y4-l02 | 🛠 Dataclasses, Enums and Type Hints | `@dataclass` (`field`, `frozen`, `order`), `Enum`, annotations, `Optional`, `list[str]`, `dict[str, int]` | 🌱 the elves' `Shift` as a dataclass · 🔥 refactor a noisy rota class into a typed dataclass with a `Room` enum *(refactor)* · ⭐ a frozen, ordered `Mark` that sorts by score, then judge *(combination)* |
+| 3 | y4-l03a | ★ Hashing Patterns **Pt1** (🔄) | `defaultdict(list)`, hashable keys, tuples as keys, a set inside a window | 🌱 ★ isomorphic judge aliases (two names with the same letter pattern) · 🔥 ★ a duplicate mark within k entries *(scale)* · ⭐ ★ group anagrammed seat labels *(combination)* |
+| 3 | y4-l03b | ★ Hashing Patterns **Pt2** (🔄) | `Counter`, `most_common`, sorting by count then name | 🌱 ★ does a headline follow a word pattern ("abba")? · 🔥 ★ Rita's top-k words, ties broken alphabetically *(spec reading)* · ⭐ ★ the longest consecutive run of seat numbers, in O(n) *(scale)* |
+| R1 | y4-r1 | Library Revision I | lessons 1–3 | predict what two objects sharing a list print · repair a dataclass with a mutable default (`field(default_factory=list)`) · count marks per judge with a `defaultdict` |
+| 4 | y4-l04 | 🛠 JSON Payloads | `json.loads`/`dumps`, nested data, validating a payload, turning it into dataclasses | 🌱 read one champion's score from a payload · 🔥 the first task's scoreboard: missing and mistyped fields, reported clearly *(edge case)* · ⭐ payload → dataclasses → back to JSON, round-tripped exactly *(combination)* |
+| 5 | y4-l05 | ★ Stacks (🔄) | a stack in a list, a stack inside a class, the monotonic stack | 🌱 ★ a scoreboard that always knows its lowest score in O(1) (a min-stack class) · 🔥 ★ days until a warmer dragon-fire reading *(scale)* · ⭐ ★ Karkaroff's formula in reverse-Polish arithmetic, including division that truncates towards zero *(spec reading)* |
+| 6 | y4-l06 | 🛠 HTTP with Owl Post | requests and responses, methods, status codes, headers, JSON bodies, query parameters (on `owl_post`) | 🌱 fetch one champion's record · 🔥 fetch them all and handle 404, 429 (`Retry-After`) and 500 politely *(edge case)* · ⭐ post a mark and confirm it, with headers and a JSON body *(spec reading)* |
+| 7 | y4-l07 | ★ Queues and Breadth-First Search | `collections.deque`, BFS on graphs and grids, shortest path length, multi-source BFS | 🌱 ★ can an owl reach the Ministry? · 🔥 ★ the shortest owl route, and the route owls actually take *(edge case)* · ⭐ ★ how long until a spreading charm covers the grid (multi-source) |
+| R2 | y4-r2 | Library Revision II | lessons 4–7 | predict a status-code branch · repair a BFS that forgot its visited set · validate-and-fetch in one function |
+| 8 | y4-l08 | ★ Heaps and Priority Queues | `heapq`, tuples as priorities, top-k, k-th largest | 🌱 ★ the three fastest brooms · 🔥 ★ the k-th largest score in a stream, in O(n log k) *(scale)* · ⭐ ★ merge the three schools' sorted timelines |
+| 9 | y4-l09 | 🛠 Building an API Client | a client class, pagination, retries with backoff, caching | 🌱 a client that pages until there's no next page · 🔥 polite retries with backoff on 429 and 500, on the fake clock *(edge case)* · ⭐ a cache that answers repeated requests without calling the service *(combination)* |
+| 10 | y4-l10 | ★ Linked Lists | nodes, fast and slow pointers, reversing | 🌱 ★ the middle node · 🔥 ★ reverse the chain, iteratively and then recursively *(constraint)* · ⭐ ★ detect the loop and find where it starts |
+| 11 | y4-l11 | 🛠 Errors and Logging in Services | custom exception classes, `raise ... from`, `logging`, error payloads | 🌱 a `ScoreError` with a clear message · 🔥 turn internal errors into clean API error payloads *(design)* · ⭐ restore the swallowed log lines: log, then re-raise with context *(debug)* |
+| R3 | y4-r3 | Library Revision III | lessons 8–11 | predict a heap's pop order · repair a retry loop that never stops · a top-k over a linked chain |
+| 12 | y4-l12 | ★ Matrix Patterns | transpose, rotate, spiral order, in place | 🌱 ★ transpose the maze map · 🔥 ★ rotate it a quarter-turn in place *(constraint)* · ⭐ ★ the hedge-wardens' patrol in spiral order |
+| 13 | y4-l13 | ★ Mixed Practice I | choosing the structure: dict, set, stack, queue or heap? | three timed problems, each needing a different structure |
+| 14 | y4-l14 | 🛠 Designing a Small Service | responsibilities, a typed data layer, a client, errors and logging working together | 🌱 the data layer · 🔥 the honest scoreboard service over `owl_post` *(combination)* · ⭐ compare two scoreboards and list every mark they disagree on |
+| 🏁 | y4-trial | **Trial: The Triwizard Tournament** | everything | **Stage 1, the Dragon:** replay the event feed with a stack and a queue. **Stage 2, the Lake:** BFS rescue against a step limit. **Stage 3, the Maze:** page through the maze service with your client. **Stage 4:** rank the champions with a heap and report where the Cup leads. |
+
+**The Auror Academy gained** queues and BFS (a combination vault, a knight's path), heaps (smashing stones, the nearest owls), linked lists (merging two chains, cutting the nth from the end) and matrix (cursed rows, a repeating tapestry). None of them repeats these lessons.
 
 ## Year 5: The Order of Algorithms (O.W.L. year)
 

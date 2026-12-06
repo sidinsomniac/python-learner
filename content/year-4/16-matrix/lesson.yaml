@@ -1,0 +1,25 @@
+id: y4-l12
+year: 4
+order: 16
+number: 12
+title: "★ Matrix Patterns"
+location: Above the maze, on a borrowed broom
+concepts: [rows and columns, transpose, rotating in place, layer by layer, spiral order, boundaries that shrink]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "Krum lends you his broom without a word. From fifty feet up, the maze is a grid of hedges, and the map the Ministry handed out is... wrong. Turned on its side. Scrambled."
+  - who: krum
+    line: "(below, calling up) Is a trick I have seen before. Turn the map one way, and the shortest path looks long. Turn it right, and you see who goes in first."
+  - who: cedric
+    line: "(on the grass, quietly) Hogwarts goes in first. Because of the scores."
+  - who: fleur
+    line: "Because of the *rigged* scores. (She doesn't say it loudly. She doesn't need to.)"
+  - who: ashwood
+    line: "Grids are lists of lists, {name}: rows, then columns. Most matrix puzzles are about indexes moving in step. Turn the map the right way up - and read the wardens' patrol from the outside in."
+clue: "Read correctly, the maze gives **Cedric's entrance** the shortest path to the centre - and Sallow's scoring made sure Cedric would go in **first**."
+outro:
+  - who: cedric
+    line: "(after a long pause) So whoever wins is whoever he picked. And he picked me."
+  - who: krum
+    line: "(landing beside him, putting a hand on his shoulder) Then we do not let him pick."

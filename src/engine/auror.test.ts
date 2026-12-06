@@ -9,9 +9,9 @@ const solutions = import.meta.glob("/content/auror/*/*.solution.py", { query: "?
 const solutionFor = (id: string) => Object.entries(solutions).find(([p]) => p.endsWith(`/${id.replace(/^auror-/, "")}.solution.py`))?.[1];
 
 describe("the Auror Academy", () => {
-  it("has 8 patterns of 3 cases, each tied to a real lesson", () => {
-    expect(AUROR_PATTERNS).toHaveLength(8);
-    expect(AUROR_PATTERNS.every((p) => p.cases.length === 3)).toBe(true);
+  it("has 12 patterns (Years 1-3: 3 cases each; Year 4: 2 each), each case tied to a real lesson", () => {
+    expect(AUROR_PATTERNS).toHaveLength(12);
+    expect(AUROR_PATTERNS.map((p) => p.cases.length)).toEqual([3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2]);
     for (const c of AUROR_CASES) {
       expect(lessonById(c.requires), c.id).toBeDefined();
       expect(c.lesson.rulesFrom).toBe(c.requires);

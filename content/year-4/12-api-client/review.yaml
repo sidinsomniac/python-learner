@@ -1,0 +1,24 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: backoff-waits
+  type: predict
+  code: |
+    delay = 1
+    waits = []
+    for attempt in range(4):
+        if attempt < 3:
+            waits.append(delay)
+            delay *= 2
+    print(waits, sum(waits))
+  why: Exponential backoff doubles the wait each time, and there's no wait after the last attempt.
+- id: ttl-stale
+  type: choice
+  q: Why give a cache a time-to-live?
+  options: ["To use less memory", "So answers that may have changed are fetched again after a while", "Because dicts expire"]
+  answer: 1
+  why: A remembered answer can go stale; the TTL bounds how stale it's allowed to be.
+- id: pagination-stop
+  type: choice
+  q: The safest way to know you've read every page is...
+  options: ["Stop at the first short page", "Follow the service's next pointer until it says there's none", "Ask for pages until you get an error"]
+  answer: 1
+  why: The service knows how many pages there are; its next pointer is the contract.

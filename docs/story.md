@@ -233,22 +233,97 @@ Everything taken is *shiny*. Everything is taken in order, counted and catalogue
 
 ---
 
-## Years 4–7: arcs in outline
+## Year 4: The Silent Relay
+
+**The premise.** The Triwizard Tournament returns. Beauxbatons arrives by flying carriage, Durmstrang by ship, and the Ministry arrives by owl: **Corvin Sallow**, its smiling chief engineer, unveils the **Owl Post service**. Every score, every task feed and every judge's mark will travel through it as JSON, "the moment it happens". Students may use his client library, `owlpost`, to follow along.
+
+The Goblet chooses **Cedric** for Hogwarts, **Fleur** for Beauxbatons and **Viktor Krum** for Durmstrang. Then the first strange thing: the Owl Post feed published the champions' names **forty seconds before** the Goblet spat them out.
+
+From then on, something is wrong with the Tournament's data:
+- Hogwarts' and Beauxbatons' scores arrive corrupted, and always a little lower;
+- their requests fail with "too many requests" at the worst moments;
+- one judge's records hide duplicate entries;
+- and some owls take a longer route than the map says they should.
+
+**Suspects (red herrings):**
+- **Igor Karkaroff**, who openly wants Durmstrang to win and scores his own champion generously.
+- **Rita Skeeter**, who somehow always prints the scores before anyone else has them.
+- **The goblin bookmakers** in Hogsmeade, taking heavy bets on Krum.
+
+**The truth.**
+- Sallow's `owlpost` library hides a layer nobody asked for. Every message passes through an unlisted relay, **R9**, in a locked room under the Department of Magical Games.
+- At R9 his code rewrites scores, throttles the champions he wants to lose, and sells an early copy of the feed (Rita buys it).
+- It's not about money. Sallow serves someone who wants **one particular champion to reach the Triwizard Cup first**, because Sallow has rewired the Cup into a **Portkey** that leads somewhere far from Hogwarts. Rigging the scores decides who enters the maze first. That champion is **Cedric**.
+- Every honest-looking error, every polite "429 Too Many Requests", was part of the plan. The sabotage hides inside the boring parts: retries, logs, and a client library everyone trusted.
+
+**How it ends.**
+1. The player's own clean client and honest scoreboard service expose the rewritten scores, R9, and the Cup's true destination. They do it *before* the third task ends.
+2. Moody's Aurors take Sallow in the R9 room. The Portkey is broken, and the Cup is just a cup again.
+3. Cedric and Fleur reach the centre together. They lift an ordinary trophy, a little confused by the cheering from the stands.
+4. Nobody is hurt. But for the first time, the castle knows someone is reaching for it from outside.
+
+**New cast:**
+| Character | Role |
+|---|---|
+| **Corvin Sallow** | The villain. Ministry engineer, courteous and endlessly helpful. Never raises his voice; never answers a question directly |
+| **Mad-Eye Moody** | Defence teacher. Paranoid, gruff, and right. "Constant vigilance" is input validation |
+| **Fleur Delacour** | Beauxbatons champion and a friendly rival coder. Trades code reviews with the player |
+| **Cedric Diggory** | Hogwarts champion. Decent to a fault, and the target |
+| **Viktor Krum** | Durmstrang champion. Few words, all of them fair |
+| **Igor Karkaroff** | A suspect. Biased, and honest about it |
+| **Rita Skeeter** | A suspect. Prints everything first |
+| **Winky** | A house-elf who works the Owl Post servers. The key witness |
+
+### Character arcs (Year 4)
+| Character | Wants | In the way | The turn |
+|---|---|---|---|
+| **Ron** | to matter as much as the champions | jealousy, piled up like a stack of grudges | at the Stacks lesson he pops them one by one, out loud; in R3 he's the one who stays up decoding the relay logs |
+| **Hermione** | fair treatment for the house-elves who run the Owl Post servers | nobody listens, and the elves themselves are embarrassed by her | Winky trusts her, not the Ministry: the elves' rota is the first evidence of R9, and at the end the elves are paid for server work |
+| **Draco** | his father's approval | Lucius sits on the Ministry panel that hired Sallow | he brings the panel's minutes in R2, knowing his father voted yes; he won't say whether he's proud or sick about it |
+| **Fleur** | to be taken seriously as a champion, not as decoration | everyone underestimates her, and Sallow throttles her too | she and the player swap code reviews all year; in the Trial she covers Task 2 while the player finishes the client |
+| **Cedric** | to win fairly | he's the one Sallow needs to win | he refuses an early look at the third task's data that Sallow offers; his honesty is what keeps the plan from working on its own |
+| **Moody** | to catch the people who never get caught | nobody believes a paranoid old Auror | he is the first adult to believe the player (R3), and he lets the player's evidence speak at the end |
+| **Neville** | to be useful | he thinks he's only good at plants | the Lake task needs gillyweed and a breadth-first search, and Neville has an instinct for both |
+
+### Scene-by-scene
+
+| Lesson | Where | Story beat | The clue your code reveals |
+|---|---|---|---|
+| Prologue | Great Hall | The carriages and the ship arrive. Dumbledore announces the Tournament. Sallow demonstrates the Owl Post service with a smile, and the Goblet chooses its champions. | The feed's timestamp says the names went out **40 seconds before** the Goblet chose them |
+| 1 🛠 Objects for TypeScript Developers | Moody's classroom | Moody: "Never trust data you didn't check." Model a `Champion` from the Ministry spec, then repair a class where every champion shares one list of scores. | The feed's champion records carry a field the spec never mentions: `routed_via: "R9"` |
+| 2 🛠 Dataclasses, Enums and Type Hints | The kitchens | Hermione launches S.P.E.W. Type the house-elves' Owl Post shift rota as dataclasses with an `Enum` of rooms. Winky won't meet your eyes. | The rota lists a room **R9** that no elf is ever allowed to enter, and only one key-holder: **C. Sallow** |
+| 3 ★ Hashing Patterns **Pt1** | Judges' table | The judges' marks for the first task come in. Match judges' aliases, find duplicates, group the anagrammed seat labels. | Judge 5 (a Ministry seat) has every Hogwarts and Beauxbatons mark **entered twice within seconds**, and the second copy is always lower |
+| 3 ★ Hashing Patterns **Pt2** | The Three Broomsticks | Rita Skeeter's articles. Count her most-used words, match her headline patterns. | Rita is **cleared** of tampering: she prints early because she buys an "early feed" from an account signed **C.S.** |
+| R1 | Library | Ron is sulking about the champions. Hermione is sulking about the elves. Fleur stops by to compare notes on the first task's data. | Recap: an unlisted relay R9, held by C. Sallow; doubled marks, the second always lower; an early feed sold by C.S. |
+| 4 🛠 JSON Payloads | The champions' tent | The first task's scoreboard payloads arrive with missing and mistyped fields. Validate them and turn them into dataclasses. | Every corrupted payload was signed by client library version **`2.3-cs`**. The official release is `2.3` |
+| 5 ★ Stacks | Gryffindor common room | Ron pops his stack of grudges out loud. Then: a scoreboard that always knows its lowest score, the dragon-fire temperatures before the task, and Karkaroff's scoring formula written in reverse-Polish notation. | Karkaroff's formula is **biased, but published and applied honestly**. **Karkaroff is cleared** (and still smug) |
+| 6 🛠 HTTP with Owl Post | The Owlery | Fetch each champion's record from the service, handling 404, 429 and 500 politely. | The 429 "too many requests" errors hit only **Cedric's and Fleur's** records, never Krum's, even at quiet hours |
+| 7 ★ Queues and Breadth-First Search | The Owlery, on the route map | Find the shortest owl route from Hogwarts to the Ministry, then where the routes really go. Neville spots the pattern first. | The shortest official route is **3 hops**, but every message takes **4**. The extra hop is **R9** |
+| R2 | Library | Winky tells Hermione, in a whisper, what R9 sounds like at night. Draco brings the panel's minutes: his father voted to hire Sallow, and Sallow "has friends who want the Cup to go somewhere". | A deadline: the **third task** |
+| 8 ★ Heaps and Priority Queues | The Quidditch pitch, now the maze | Rank the fastest brooms, the k-th best score, then merge the three schools' timelines into one. | In the merged timeline, Sallow "inspected the Cup" **alone, at the maze centre, at midnight** |
+| 9 🛠 Building an API Client | The Room of Requirement | Fleur and the player build their own client: pagination, polite retries with backoff, a cache. No more trusting `owlpost`. | Your client finds a page Sallow's library always skips. On it, the Cup's record says `type: "portkey"` |
+| 10 ★ Linked Lists | Department of Magical Games (by Floo, briefly) | The relay's forwarding records form a chain. Find the middle, reverse it, and find where it loops. | The chain **loops back to R9**, and the loop is a Portkey's activation log, set to trigger on **first touch** |
+| 11 🛠 Errors and Logging in Services | Moody's office | Moody shows how a service should fail loudly. Turn internal errors into clean error payloads, and restore the log lines the library swallowed. | One suppressed log line: `portkey destination set: an old churchyard, far north`. Sallow's library raised it, then threw it away |
+| R3 | Moody's office, late | Moody believes the player. But Sallow's service is the Ministry's own evidence system: the proof must come from data the Ministry didn't produce. Ron stays up all night on the relay logs. | The plan: an **honest scoreboard service** for the third task |
+| 12 ★ Matrix Patterns | The maze, from above | The maze map arrives rotated and scrambled. Turn it upright, read the hedge-wardens' patrol in spiral order. | Read correctly, the maze gives **Cedric's entrance** the shortest path to the centre. Sallow's scoring made sure he'd go in first |
+| 13 ★ Mixed Practice I | Moody's vigilance drill | Three timed problems, each needing a different structure: dict, stack, queue or heap? | All the evidence fits together: doubled marks, the throttling, R9, the portkey page and the log line |
+| 14 🛠 Designing a Small Service | The judges' tent | Build the honest scoreboard service: a typed data layer, your client, clean errors, logging. The judges agree to run it beside Sallow's. | The two scoreboards **disagree on every rigged mark**. Sallow sees the second screen and leaves the tent |
+| 🏁 Trial | The three tasks | **Task 1, the Dragon:** replay the first task's event feed with a stack and a queue, and show the true scores. **Task 2, the Lake:** a BFS rescue against a time limit, with Neville's gillyweed and Fleur covering the far side. **Task 3, the Maze:** your client pages through the maze service and ranks the champions with a heap, in time to show where the Cup leads. | The Cup's Portkey is found and broken, and Sallow is taken at R9 |
+
+**Outro.**
+1. Moody's Aurors lead Sallow out of R9. He's still polite. "It was only ever a service," he says. Moody: "So was the Dark Mark."
+2. Cedric and Fleur reach the centre of the maze together and lift an ordinary cup. The stands cheer, not quite sure why.
+3. Winky and the elves are thanked by name in the Great Hall, and paid for the servers. Hermione cries, and denies it.
+4. Draco doesn't say anything. He just nods once across the hall.
+5. Dumbledore: "We trust the systems that serve us. That is exactly why we must be able to check them."
+6. In the Time-Turner room, Tobias Wren has started keeping a log of every Owl Post message, "just in case".
+
+**Draco's thread:** an uneasy ally, caught between his father and the truth. Next year, the family shadow grows.
+
+---
+
+## Years 5–7: arcs in outline
 *Each year's full scene-by-scene script is written when that year is built.*
-
-### Year 4: The Goblet of Objects
-The Triwizard Tournament returns. Beauxbatons and Durmstrang arrive, and the scores, the task feeds and the judges all run through a new **Owl Post service** that answers in JSON (it's the in-browser `owl_post` mock).
-
-Someone is sabotaging the champions:
-- scores arrive corrupted;
-- requests fail at the worst moments;
-- one judge's records hide duplicate entries.
-
-You learn the interview toolkit (hashing, stacks, queues, heaps) alongside typed objects, JSON payloads and HTTP, tracing the sabotage through the service's data.
-
-**Trial:** the three Triwizard tasks, run against the service.
-
-**Arcs to develop:** Ron's jealousy of the champions (stacks of grudges he has to pop); Hermione campaigning for the house-elves who run the Owl Post servers; Draco under pressure as his father judges; a foreign champion as a friendly rival coder.
 
 ### Year 5: The Order of Algorithms
 A Ministry inspector bans all "unapproved spells", and every spell must now pass her inspection decorators. In secret, in the Room of Requirement, you train with a revived Dumbledore's Army, whose members each master one pattern (two pointers, sliding window, prefix sums, intervals, trees...). The Ministry's own machinery (decorators, generators, async owl queues) becomes the thing you learn to read, and to turn against her.

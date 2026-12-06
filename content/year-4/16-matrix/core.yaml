@@ -1,0 +1,60 @@
+tier: core
+type: practice
+title: Turn the Map the Right Way Up
+twist: constraint - rotate in place, without building a second grid
+task: |
+  The maze map arrives turned a quarter-turn the wrong way. Write
+  `rotate(grid)`: turn a **square** grid a quarter-turn **clockwise**, **in
+  place**. Change the grid you were given and return nothing; keep the same
+  row lists (no new grid, no new rows).
+
+  ```python
+  grid = [[1, 2, 3],
+          [4, 5, 6],
+          [7, 8, 9]]
+  rotate(grid)
+  print(grid)
+  # -> [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+  ```
+starter: |
+  def rotate(grid):
+      turned = [list(row) for row in zip(*grid[::-1])]
+      return turned
+tests: |
+  def test_example():
+      fn = student_function("rotate")
+      grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+      rows = list(grid)
+      got = call(fn, grid)
+      check(got is None, "Rotating in place means returning nothing.")
+      check(grid == [[7, 4, 1], [8, 5, 2], [9, 6, 3]], f"After rotate, the grid is {grid!r}. Clockwise: the left column becomes the top row, read bottom to top.")
+      check(all(a is b for a, b in zip(grid, rows)), "Keep the same row lists - change their contents, don't replace them.")
+
+  def test_sizes():
+      fn = student_function("rotate")
+      for n in [1, 2, 4, 5]:
+          grid = [[r * n + c for c in range(n)] for r in range(n)]
+          want = [[grid[n - 1 - c][r] for c in range(n)] for r in range(n)]
+          call(fn, grid)
+          check(grid == want, f"A {n} x {n} grid didn't rotate correctly: {grid!r}.")
+
+  def test_four_turns():
+      fn = student_function("rotate")
+      grid = [[".", "#", "."], ["#", "C", "."], [".", ".", "#"]]
+      before = [row[:] for row in grid]
+      for _ in range(4):
+          call(fn, grid)
+      check(grid == before, "Four quarter-turns should bring the map back to where it started.")
+hints:
+  nudge: A quarter-turn is two simpler moves you've seen in the lecture, done one after the other.
+  question: After swapping across the diagonal, which flip turns that into a clockwise rotation - rows upside down, or each row mirrored?
+  pseudocode: |
+    for each r, and each c to the right of the diagonal:
+        swap the square at (r, c) with the one at (c, r)
+    then mirror each row left to right, in place
+  flaw: If the result is rotated anticlockwise, you flipped the wrong way - try mirroring each row instead (or the other way round).
+  analogous: |
+    ```python
+    def upside_down(grid):
+        grid.reverse()        # same row lists, new order
+    ```

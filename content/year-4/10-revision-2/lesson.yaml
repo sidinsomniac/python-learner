@@ -1,0 +1,28 @@
+id: y4-r2
+year: 4
+order: 10
+number: R2
+kind: revision
+title: Revision II - What R9 Sounds Like
+location: The Library
+concepts: [JSON, stacks, HTTP status codes, retries, breadth-first search]
+exercises: [r1, r2, r3]
+scene:
+  - who: winky
+    line: "(appearing beside Hermione's chair, so small she's almost under the table) Winky went near R9, miss. Only near. It hums. Like a thousand owls. But no owls go in, and no owls come out."
+  - who: hermione
+    line: "(gently) Thank you, Winky. You didn't have to tell me."
+  - who: winky
+    line: "Winky *did*, miss. (and she's gone, with a crack)"
+  - who: draco
+    line: "(dropping a folded sheet of parchment on the table without sitting down) Minutes of the Ministry panel that hired Sallow. My father voted yes. (a pause) Read the last line."
+  - who: narrator
+    line: "The last line, in the panel secretary's neat hand: *Mr Sallow notes that he has friends who would like to see the Cup 'go somewhere memorable'.*"
+  - who: ashwood
+    line: "Revision first, {name}: JSON, stacks, HTTP and breadth-first search. Then we decide what to do with a deadline."
+clue: "A deadline: whatever Sallow is planning happens at the **third task**."
+outro:
+  - who: draco
+    line: "(already walking away) I didn't give you that. (he stops) He's not just fixing scores, is he."
+  - who: hermione
+    line: "(to his back) No. And thank you, Draco."

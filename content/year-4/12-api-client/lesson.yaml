@@ -1,0 +1,31 @@
+id: y4-l09
+year: 4
+order: 12
+number: 9
+title: Building an API Client
+location: The Room of Requirement
+concepts: [a client class, pagination, retries with exponential backoff, caching with a time-to-live, wrapping a library]
+exercises: [warmup, core, outstanding]
+files:
+  .owlpost.json: |
+    {
+      "/owls": {"pages": [["Hedwig", "Errol"], ["Pig", "Hermes"], ["Archimedes"]], "key": "owls"},
+      "/flaky": [{"status": 503}, {"status": 503}, {"json": {"ok": true}}]
+    }
+scene:
+  - who: narrator
+    line: "The Room of Requirement has become, for tonight, a quiet study with two desks, two inkwells and a very large blackboard."
+  - who: fleur
+    line: "(rolling up her sleeves) We stop using Monsieur Sallow's library. We write our own client. It asks for every page, it waits politely, and it remembers what it has already asked."
+  - who: ron
+    line: "(from the sofa, where he has definitely not been invited) Why not just use his? It works."
+  - who: fleur
+    line: "Because it works *for him*, Ron. (not unkindly) A tool you did not write, you must at least be able to check."
+  - who: ashwood
+    line: "A client class keeps all the awkward parts of talking to a service - pages, retries, waiting, remembering - in one place, {name}. Then the rest of your code can just ask questions."
+clue: "Your client finds a page that Sallow's library **always skips**. On it, the Triwizard Cup's record says **`type: \"portkey\"`**."
+outro:
+  - who: fleur
+    line: "(very still) A Portkey. Whoever touches the Cup first will not stay in the maze."
+  - who: ron
+    line: "(sitting up properly for the first time all evening) Then nobody touches it. Not till we know where it goes."

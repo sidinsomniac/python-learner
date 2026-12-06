@@ -1,0 +1,27 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: raise-from
+  type: predict
+  code: |
+    class Lost(Exception):
+        pass
+
+    try:
+        try:
+            {}["owl"]
+        except KeyError as err:
+            raise Lost("no owl") from err
+    except Lost as e:
+        print(e, "<-", type(e.__cause__).__name__)
+  why: "raise ... from keeps the original error as __cause__, so nothing is lost."
+- id: log-levels
+  type: choice
+  q: "With logging set to WARNING, which of these appear?"
+  options: ["debug and info only", "warning, error and critical", "everything"]
+  answer: 1
+  why: A level shows itself and everything more serious; DEBUG and INFO are below WARNING.
+- id: leak-500
+  type: choice
+  q: An unexpected error happens while serving a request. What goes to the caller?
+  options: ["str(err) and the traceback", "A generic 500 message; the details go to the log", "A 200 with empty data"]
+  answer: 1
+  why: Internal details can leak secrets and mean nothing to the caller. Log them; answer cleanly.

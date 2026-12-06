@@ -1,0 +1,20 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: dumps-literals
+  type: predict
+  code: |
+    import json
+
+    print(json.dumps({"ready": True, "relay": None, "scores": (7, 9)}))
+  why: True becomes true, None becomes null, and a tuple is written as a JSON array.
+- id: bool-is-int
+  type: choice
+  q: "A payload has `\"score\": true`. Why does `isinstance(score, int)` let it through?"
+  options: ["json.loads turns true into 1", "bool is a subclass of int in Python", "isinstance ignores booleans"]
+  answer: 1
+  why: True and False are ints in disguise, so check for bool before checking for int.
+- id: get-vs-in
+  type: choice
+  q: "Which tells a missing key apart from a key whose value is null?"
+  options: ["entry.get(\"score\") is None", "\"score\" in entry", "entry[\"score\"] or None"]
+  answer: 1
+  why: get returns None in both cases; `in` only asks whether the key exists.

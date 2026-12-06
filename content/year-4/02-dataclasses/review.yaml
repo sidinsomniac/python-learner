@@ -1,0 +1,44 @@
+# Time-Turner and Dueling Club cards for this lesson.
+- id: dataclass-repr
+  type: predict
+  code: |
+    from dataclasses import dataclass
+
+    @dataclass
+    class Owl:
+        name: str
+        speed: int = 30
+
+    print(Owl("Errol"))
+    print(Owl("Errol") == Owl("Errol", 30))
+  why: The dataclass writes a __repr__ naming every field, and an __eq__ that compares every field.
+- id: hints-not-checked
+  type: choice
+  q: "`def double(x: int) -> int: return x * 2`. What does `double(\"ha\")` give?"
+  options: ["TypeError: expected int", "'haha'", "None"]
+  answer: 1
+  why: Type hints are not checked when the program runs; the function just multiplies the string.
+- id: enum-lookup
+  type: choice
+  q: "`class Room(Enum): R9 = \"r9\"`. What does `Room(\"r10\")` do?"
+  options: ["Returns None", "Raises ValueError", "Creates a new member"]
+  answer: 1
+  why: Calling an Enum looks a member up by value, and raises ValueError when there isn't one.
+- id: default-factory
+  type: complete
+  code: |
+    from dataclasses import dataclass, field
+
+    @dataclass
+    class Trunk:
+        owner: str
+    ____
+
+    a = Trunk("Ron")
+    b = Trunk("Ginny")
+    a.items.append("rat")
+    print(len(b.items))
+  options: ["    items: list = field(default_factory=list)", "    items = []", "    items: list = None"]
+  answer: 0
+  expected: "0"
+  why: default_factory makes a fresh list for each object. A bare list would be shared (and None has no append).

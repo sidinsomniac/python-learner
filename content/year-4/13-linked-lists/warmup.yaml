@@ -1,0 +1,70 @@
+tier: warmup
+type: practice
+title: The Middle of the Chain
+task: |
+  Write `middle(head)`: the **value** of the middle node of a linked list.
+  With an even number of nodes there are two middles; give the **second**.
+  An empty list (`head` is `None`) gives `None`.
+
+  ```python
+  middle(Node(1, Node(2, Node(3))))            # -> 2
+  middle(Node(1, Node(2, Node(3, Node(4)))))   # -> 3
+  ```
+
+  Try it in **one** walk along the chain.
+starter: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+
+  def middle(head):
+      return head.value
+tests: |
+  class Node:
+      def __init__(self, value, next=None):
+          self.value = value
+          self.next = next
+
+  def chain(*values):
+      head = None
+      for v in reversed(values):
+          head = Node(v, head)
+      return head
+
+  def values(head, limit=10000):
+      out = []
+      while head is not None and len(out) < limit:
+          out.append(head.value)
+          head = head.next
+      return out
+
+  def test_examples():
+      fn = student_function("middle")
+      check(call(fn, chain(1, 2, 3)) == 2, "The middle of 1, 2, 3 is 2.")
+      got = call(fn, chain(1, 2, 3, 4))
+      check(got == 3, f"middle(1, 2, 3, 4) gave {got!r}. With two middles, give the second.")
+
+  def test_edges():
+      fn = student_function("middle")
+      check(call(fn, None) is None, "An empty list has no middle: None.")
+      check(call(fn, chain("only")) == "only", "A one-node list's middle is that node.")
+      check(call(fn, chain(*range(1001))) == 500, "1001 nodes: the middle value is 500.")
+hints:
+  nudge: Two walkers start at the head. One takes two steps for each of the other's one.
+  question: When the fast walker can't take two more steps, where is the slow one?
+  pseudocode: |
+    if the list is empty: None
+    slow and fast both start at the head
+    while fast and the node after fast both exist: slow one step, fast two steps
+    give back slow's value
+  flaw: If an even-length list gives the first middle, check your loop condition lets fast take its last double step.
+  analogous: |
+    ```python
+    def last_value(head):
+        node = head
+        while node is not None and node.next is not None:
+            node = node.next
+        return node.value if node else None
+    ```

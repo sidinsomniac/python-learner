@@ -22,6 +22,18 @@ export const DEFAULT_MENTOR_SETTINGS: MentorSettings = {
   aiCards: false,
 };
 
+/**
+ * DeepSeek needs the /llm/deepseek proxy, which only `npm run dev` provides.
+ * Production builds (GitHub Pages) have no proxy, so they offer Claude only.
+ */
+export const DEEPSEEK_AVAILABLE = import.meta.env.DEV;
+
+/** The providers this build can offer, in the order Settings lists them. */
+export const PROVIDERS: Provider[] = DEEPSEEK_AVAILABLE ? ["none", "anthropic", "deepseek"] : ["none", "anthropic"];
+
+/** Names the keys the player can add, for "add a ... key" messages. */
+export const KEY_NAMES = DEEPSEEK_AVAILABLE ? "a Claude or DeepSeek key" : "a Claude key";
+
 export const PROVIDER_LABEL: Record<Provider, string> = {
   none: "Built-in hints only",
   anthropic: "Claude (Anthropic)",
@@ -141,7 +153,7 @@ const TRANSPORTS: Record<Exclude<Provider, "none">, Transport> = {
 
 export function mentorReady(s: MentorSettings): boolean {
   if (s.provider === "anthropic") return s.anthropicKey.trim().length > 0;
-  if (s.provider === "deepseek") return s.deepseekKey.trim().length > 0;
+  if (s.provider === "deepseek") return DEEPSEEK_AVAILABLE && s.deepseekKey.trim().length > 0;
   return false;
 }
 
@@ -158,7 +170,7 @@ export async function askMentor(
   transport: Transport | undefined = s.provider === "none" ? undefined : TRANSPORTS[s.provider],
 ): Promise<string> {
   if (!transport || !mentorReady(s)) {
-    throw new MentorError("No AI mentor is set up. Add a Claude or DeepSeek key in Settings.");
+    throw new MentorError(`No AI mentor is set up. Add ${KEY_NAMES} in Settings.`);
   }
   const first = await transport(s, turns);
   if (!leaksCode(first)) return first;
@@ -177,7 +189,7 @@ export async function askJson(
   user: string,
   transport: Transport | undefined = s.provider === "none" ? undefined : TRANSPORTS[s.provider],
 ): Promise<unknown> {
-  if (!transport || !mentorReady(s)) throw new MentorError("No AI is set up. Add a Claude or DeepSeek key in Settings.");
+  if (!transport || !mentorReady(s)) throw new MentorError(`No AI is set up. Add ${KEY_NAMES} in Settings.`);
   const text = await transport(s, [{ role: "user", content: user }], { system, maxTokens: 6000, json: true });
   return parseJsonReply(text);
 }

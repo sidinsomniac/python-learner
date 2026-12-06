@@ -1,0 +1,25 @@
+id: y4-l08
+year: 4
+order: 11
+number: 8
+title: "★ Heaps and Priority Queues"
+location: The Quidditch pitch, now a growing maze
+concepts: [heapq, heappush, heappop, min-heaps, tuples as priorities, nsmallest / nlargest, top-k, merging sorted lists]
+exercises: [warmup, core, outstanding]
+scene:
+  - who: narrator
+    line: "The Quidditch pitch has vanished under hedges that grow a foot taller every night. In the middle, under a canvas cover, something waits for the third task."
+  - who: krum
+    line: "(watching the brooms practice overhead) In Durmstrang we rank brooms by time. Always the fastest first. We do not sort all the brooms. We keep only the best few."
+  - who: fleur
+    line: "(with the three schools' timetables spread on the grass) And I have three lists of who went where, each in order. One timeline would be more useful than three."
+  - who: cedric
+    line: "(uneasy) Sallow was here last night. On his own. He said he was 'checking the Cup'."
+  - who: ashwood
+    line: "When you only need the smallest - or the best few - you don't need everything sorted, {name}. A heap keeps the smallest on top, cheaply. Let's see what three timelines say when they become one."
+clue: "In the merged timeline, Sallow **\"inspected the Cup\" alone, at the maze centre, at midnight** - with no judge or teacher anywhere on the pitch."
+outro:
+  - who: krum
+    line: "(slowly) A man who checks a cup at midnight is not checking it. He is changing it."
+  - who: cedric
+    line: "(very quiet) And I'm the one who's meant to win it."
