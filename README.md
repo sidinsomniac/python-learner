@@ -8,7 +8,9 @@ The professor **never gives you the answer**. She asks guiding questions, sketch
 
 ## Play it
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+Play in your browser at **https://sidinsomniac.github.io/python-learner/**. Nothing to install.
+
+To run it yourself, you need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
 npm install
@@ -52,18 +54,24 @@ Every exercise gets an O.W.L. grade (**O**utstanding, **E**xceeds Expectations, 
 
 **Third Year: The Prisoner of Recursion.** 16 lessons, 3 revisions and a Trial - 61 exercises on catching and raising errors, reading and writing files (and JSON), functions as values, `*args` and `**kwargs`, recursion (watch the call stack grow in the Pensieve), Big-O, binary search, two pointers and sliding windows, sorting by several rules, flood fill on grids, testing your own spells, string algorithms and the Game of Life. The mystery is **The Prisoner of the Loop**: Dementors at the gates, and a fading boy who walks the third floor at 3:03 every afternoon.
 
-**Coming next:** Years 4–7 (see the [curriculum](docs/curriculum.md)), one year at a time, then the mastery map and the House Cup.
+**Fourth Year: The Goblet of Objects.** 15 lessons, 3 revisions and a Trial - 58 exercises on classes and dataclasses, hashing, JSON, stacks, HTTP with Owl Post, breadth-first search, heaps, an API client, linked lists, errors and logging, matrices, and a small service of your own. The mystery is **The Silent Relay**.
+
+**🛡️ The Auror Academy.** 32 interview-style cases in 12 patterns (hashing, counting, two pointers, sliding window, stacks, binary search, recursion, strings, queues and BFS, heaps, linked lists, matrices), for when you want to practise for coding interviews.
+
+**🗺️ The Marauder's Ledger.** A practice heatmap, what you remember, your weak spots and a recap of each year.
+
+**Coming next:** Years 5–7 (see the [curriculum](docs/curriculum.md)), one year at a time, then the mastery map and the House Cup.
 
 ## The AI Professor: Claude or DeepSeek
 
 To use it:
 1. Go to **Settings → AI Professor**.
-2. Pick **Claude (Anthropic)** or **DeepSeek** and paste your API key.
+2. Pick **Claude (Anthropic)** (or, when running locally, **DeepSeek**) and paste your API key.
 3. Press **Test the owl post** to check that it works.
 
 **Claude** is called directly from your browser. The default model is `claude-opus-5-5`, which you can change in Settings.
 
-**DeepSeek** is called through a small proxy built into `npm run dev` / `npm run preview`, which avoids browser CORS issues. The default model is `deepseek-chat`, and you can change it in Settings.
+**DeepSeek** is called through a small proxy built into `npm run dev` / `npm run preview`, which avoids browser CORS issues. The default model is `deepseek-chat`, and you can change it in Settings. The hosted version has no proxy, so it offers Claude only; run the game locally to use DeepSeek.
 
 Both use the same Socratic rules. A *leak guard* checks every reply: a reply containing more than 2 lines of code is regenerated once, and redacted if it still leaks. Your keys are stored only in your browser and are never included in save-file exports.
 
@@ -87,7 +95,9 @@ The Trophy Room keeps count of what you've found.
 | `npm test` | Runs the unit tests (Vitest) |
 | `npm run validate-content` | Checks that every quest's `solution.py` passes its tests, the starter code fails them, and no hint gives away a solution line |
 | `npm run e2e` | Runs the browser tests (Playwright). Set `CHROMIUM_PATH` to use a system Chromium |
-| `npm run build` | Makes a production build in `dist/` |
+| `npm run build` | Makes a production build in `dist/`, served under `/python-learner/` |
+
+Pushing to `main` deploys the game to GitHub Pages (`.github/workflows/pages.yml`).
 
 ### Adding a lesson
 
@@ -136,4 +146,3 @@ Tests run in order and stop at the first failure.
 - [Curriculum: the Seven Years](docs/curriculum.md)
 - [Exercise Design Guide](docs/exercise-design.md)
 - [Story Bible](docs/story.md)
-- [Handoff Guide](docs/HANDOFF.md) - everything needed to continue development elsewhere

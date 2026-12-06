@@ -9,3 +9,12 @@ playwright-report/
 # Background music: personal copies stay local. Only the README is tracked.
 music/*
 !music/README.md
+
+# AI assistant files and notes stay local
+CLAUDE.md
+.claude/
+HANDOFF*.md
+docs/games-context-for-marketing.md
+
+# macOS metadata
+._*
